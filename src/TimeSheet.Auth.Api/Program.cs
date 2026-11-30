@@ -1,9 +1,11 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using TimeSheet.Application;
 using TimeSheet.Application.Auth;
+using TimeSheet.Application.Validators.AuthValidators;
 using TimeSheet.Auth.Api.Exceptions;
 using TimeSheet.Infrastructure;
 using TimeSheet.Infrastructure.Security;
@@ -13,6 +15,7 @@ using TimeSheet.Infrastructure.Security;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddValidatorsFromAssemblyContaining<LoginValidator>();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers()
         .AddJsonOptions(o=>o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

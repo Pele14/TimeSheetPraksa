@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TimeSheet.Core.Repositories;
 using TimeSheet.Core.Security;
 using TimeSheet.Infrastructure.Persistence;
+using TimeSheet.Infrastructure.Reports;
 using TimeSheet.Infrastructure.Repositories;
 using TimeSheet.Infrastructure.Security;
 namespace TimeSheet.Infrastructure;
@@ -21,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IReportExcelExporter, ReportExcelExporter>();
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<DataSeeder>();

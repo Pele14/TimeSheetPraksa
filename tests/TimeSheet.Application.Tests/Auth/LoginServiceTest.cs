@@ -3,6 +3,7 @@ using Timesheet.Domain.Entities;
 using TimeSheet.Application.Auth;
 using TimeSheet.Application.Common.Exceptions;
 using TimeSheet.Application.Requests.AuthRequests;
+using TimeSheet.Application.Validators.AuthValidators;
 using TimeSheet.Core.Repositories;
 using TimeSheet.Core.Security;
 
@@ -85,7 +86,7 @@ public class LoginServiceTests
 public class LoginServiceTestContext
 {
     public const string Email = "aleksa.pele03@gmail.com";
-    public const string Password = "test123";
+    public const string Password = "Test1234";
     public const string WrongPassword = "pogresna";
     public const string PasswordHash = "hashed";
     public const string Token = "jwtfake";
@@ -102,7 +103,9 @@ public class LoginServiceTestContext
         AuthService = new AuthService(
             TokenServiceMock.Object,
             PasswordHasherMock.Object,
-            RepositoryMock.Object);
+            RepositoryMock.Object,
+            new LoginValidator(),
+            new ChangePasswordValidator());
 
         Member = new TeamMemberModel(
             Guid.NewGuid(), "Aleksa", "aleksa123", Email,

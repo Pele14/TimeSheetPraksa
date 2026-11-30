@@ -20,6 +20,22 @@ public class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
+        if(exception is FluentValidation.ValidationException validationException)
+        {
+            var errors=validationException.Errors
+                .GroupBy(e=> e.PropertyName)
+                .ToDictionary(g=> g.Key, g=> g.Select(e=>e.ErrorMessage).ToArray());
+            
+            httpContext.Response.StatusCode=StatusCodes.Status400BadRequest;
+
+            await httpContext.Response.WriteAsJsonAsync(new ValidationProblemDetails(errors)
+            {
+                Status=StatusCodes.Status400BadRequest,
+                Title="Validation failed"
+            }, cancellationToken);
+
+            return true;
+        }
         var (statusCode, title) = exception switch
         {
             ForbiddenException=>(StatusCodes.Status403Forbidden,"Forbidden"),

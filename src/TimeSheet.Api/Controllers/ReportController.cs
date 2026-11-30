@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TimeSheet.Application.Report.Queries.ExportReport;
 using TimeSheet.Application.Report.Queries.Getreport;
 using TimeSheet.Application.Requests.RepostRequest;
 using TimeSheet.Application.Responses.RepostResponses;
@@ -25,6 +26,14 @@ public class ReportsController : ControllerBase
     {
 
         return Ok(await _mediator.Send(new GetReportQuery(request), cancellationToken));
+
+    }
+
+    [HttpGet("export")]
+    public async Task<IActionResult>Export([FromQuery]GetReportRequest request, CancellationToken cancellationToken)
+    {
+        var file=await _mediator.Send(new ExportReportQuery(request), cancellationToken);
+        return File(file.Content, file.ContentType, file.FileName);
 
     }
 }

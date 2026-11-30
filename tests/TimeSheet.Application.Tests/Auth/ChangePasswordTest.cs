@@ -4,6 +4,7 @@ using Timesheet.Domain.Entities;
 using TimeSheet.Application.Auth;
 using TimeSheet.Application.Common.Exceptions;
 using TimeSheet.Application.Requests.AuthRequests;
+using TimeSheet.Application.Validators.AuthValidators;
 using TimeSheet.Core.Repositories;
 using TimeSheet.Core.Security;
 
@@ -68,7 +69,7 @@ public class ChangePasswordTest
             NewPassword=ChangePasswordTestContext.CurrentPassword
         };
 
-        Assert.ThrowsAsync<BadRequestException>(()=>
+        Assert.ThrowsAsync<FluentValidation.ValidationException>(()=>
             context.Service.ChangePasswordAsync(context.userId, request));
 
         context.VerifyPasswordNotUpdated();
@@ -79,8 +80,8 @@ public class ChangePasswordTest
 }
 public class ChangePasswordTestContext
 {
-    public const string CurrentPassword="old1234";
-    public const string NewPassword="new1234";
+    public const string CurrentPassword="Old12345";
+    public const string NewPassword="New12345";
     public const string CurrentHash="current-hash";
     public const string NewHash="new-hash";
 
@@ -99,7 +100,9 @@ public class ChangePasswordTestContext
         Service=new AuthService(
             TokenServiceMock.Object,
             PasswordHasherMock.Object,
-            TeamMemberRepositoryMock.Object);
+            TeamMemberRepositoryMock.Object,
+            new LoginValidator(),
+            new ChangePasswordValidator());
     }
 
     public ChangePasswordRequest CreateRequest()

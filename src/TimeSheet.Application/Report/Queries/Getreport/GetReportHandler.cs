@@ -1,5 +1,6 @@
 
 using MediatR;
+using TimeSheet.Application.Extensions;
 using TimeSheet.Application.Report.Queries.Getreport;
 using TimeSheet.Application.Responses.RepostResponses;
 using TimeSheet.Core.Reports;
@@ -17,16 +18,8 @@ public class GetReportHandler : IRequestHandler<GetReportQuery, ReportResponse>
     {
         var request=query.Request;
 
-        var filter=new ReportFilter
-        {
-            TeamMemberId=request.TeamMemberid,
-            ClientId=request.ClientId,
-            ProjectId=request.ProjectId,
-            CategoryId=request.CategoryId,
-            StartDate=request.StartDate,
-            EndDate=request.StartDate
-        };
-        var items=await ReportRepository.GetReportAsync(filter);
+    
+        var items=await ReportRepository.GetReportAsync(request.ToFilter());
 
         return new ReportResponse
         {

@@ -1,3 +1,4 @@
+using FluentValidation;
 using TimeSheet.Application.Common.Exceptions;
 using TimeSheet.Application.Requests.AuthRequests;
 using TimeSheet.Application.Responses.AuthResponses;
@@ -11,19 +12,22 @@ public class AuthService : IAuthService
 
     private readonly ITokenService TokenService;
     private readonly IPasswordHasher PasswordHasher;
-
+    private readonly IValidator<LoginRequest> LoginValidator;
+    private readonly IValidator<ChangePasswordRequest> ChangePasswordValidator;
     private readonly ITeamMemberRepository TeamMemberRepository;
-    public AuthService(ITokenService tokenService, IPasswordHasher passwordHasher, ITeamMemberRepository tm)
+    public AuthService(ITokenService tokenService, IPasswordHasher passwordHasher, ITeamMemberRepository tm, IValidator<LoginRequest> lv, IValidator<ChangePasswordRequest>cpv)
     {
         TokenService = tokenService;
         PasswordHasher = passwordHasher;
         TeamMemberRepository = tm;
-
+        LoginValidator=lv;
+        ChangePasswordValidator=cpv;
     }
 
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
     {   
+        await LoginValidator.ValidateAndThrowAsync(request);
         var email=request.Email.Trim().ToLowerInvariant();
         var entity = await TeamMemberRepository.GetByEmailAsync(email);
         if (entity is null )
@@ -53,13 +57,11 @@ public class AuthService : IAuthService
 
     public async Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request)
     {
+        await ChangePasswordValidator.ValidateAndThrowAsync(request);
         var member=await TeamMemberRepository.GetByIdAsync(userId)
             ?? throw new NotFoundException("TeamMember not found");
         if(!PasswordHasher.Verify(request.CurrentPassword, member.PasswordHash))
             throw new BadRequestException("Current password is incorect");
-        if(request.CurrentPassword==request.NewPassword)
-            throw new BadRequestException("New password must be different from current password");
-        
         member.ChangePassword(PasswordHasher.Hash(request.NewPassword));
         await TeamMemberRepository.UpdatePasswordAsync(member.Id, member.PasswordHash);
     }
