@@ -51,10 +51,17 @@ public class AuthService : IAuthService
 
     }
 
-    public async Task<string> ChangePasswordAsync(string username, string oldPassword, string newPassword)
+    public async Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request)
     {
-
-        return "";
+        var member=await TeamMemberRepository.GetByIdAsync(userId)
+            ?? throw new NotFoundException("TeamMember not found");
+        if(!PasswordHasher.Verify(request.CurrentPassword, member.PasswordHash))
+            throw new BadRequestException("Current password is incorect");
+        if(request.CurrentPassword==request.NewPassword)
+            throw new BadRequestException("New password must be different from current password");
+        
+        member.ChangePassword(PasswordHasher.Hash(request.NewPassword));
+        await TeamMemberRepository.UpdatePasswordAsync(member.Id, member.PasswordHash);
     }
 
     public async Task<string> GetUserAsync(string username)

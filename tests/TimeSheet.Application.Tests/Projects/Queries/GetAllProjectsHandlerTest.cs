@@ -1,6 +1,7 @@
 using Moq;
 using Timesheet.Domain.Entities;
 using TimeSheet.Application.Project.Queries.GetProjects;
+using TimeSheet.Application.Requests.ProjectRequests;
 using TimeSheet.Core.Repositories;
 using TimeSheet.Domain.Enums;
 
@@ -61,7 +62,7 @@ public class GetAllProjectsHandlerTests
         context.WithProjects()
                 .WithClients();
 
-        await context.Handler.Handle(context.CreateQuery(includeInacive: true), CancellationToken.None);
+        await context.Handler.Handle(context.CreateQuery(includeInactive: true), CancellationToken.None);
 
         context.ProjectRepositoryMock.Verify(r=> r.GetAllAsync(true), Times.Once);
 
@@ -84,7 +85,7 @@ public class GetAllProjectTestContext
 
     public GetProjectsQuery CreateQuery()
     {
-        return new GetProjectsQuery();
+        return new GetProjectsQuery(new GetProjectsRequest());
     }
 
     public GetAllProjectTestContext WithProjects()
@@ -109,9 +110,9 @@ public class GetAllProjectTestContext
 
         return this;
     }
-    public GetProjectsQuery CreateQuery(bool includeInacive)
+    public GetProjectsQuery CreateQuery(bool includeInactive)
     {
-        return new GetProjectsQuery(includeInacive);
+        return new GetProjectsQuery(new GetProjectsRequest{IncludeInactive=includeInactive});
     }
 
      public GetAllProjectTestContext WithClients()

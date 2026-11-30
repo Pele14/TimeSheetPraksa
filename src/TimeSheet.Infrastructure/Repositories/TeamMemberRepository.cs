@@ -73,5 +73,14 @@ public class TeamMemberRepository : ITeamMemberRepository
         return await _context.TeamMembers
         .AnyAsync(t => t.Email.ToLower() == normalized);
     }
+
+    public async Task UpdatePasswordAsync(Guid id, string passwordHash)
+    {
+        var entity=await _context.TeamMembers.FindAsync(id)
+            ?? throw new KeyNotFoundException("Team member is not found");
+        
+        entity.PasswordHash=passwordHash;
+        await _context.SaveChangesAsync();
+    }
 }
 

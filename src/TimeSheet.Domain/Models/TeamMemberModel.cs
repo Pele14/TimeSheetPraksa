@@ -26,6 +26,12 @@ public class TeamMemberModel
         Status = status;
 
     }
+    public void ChangePassword(string newPasswordHash)
+    {
+        if(string.IsNullOrWhiteSpace(newPasswordHash))
+            throw new DomainException("PasswordHash is required");
+        PasswordHash=newPasswordHash;
+    }
     public void Update(string name, string username, string email, double hours, Role role, MemberStatus status)
     {
         var normalizedEmail = email?.Trim().ToLowerInvariant() ?? string.Empty;

@@ -7,7 +7,7 @@ public interface IAuthService
 {
     Task<LoginResponse> LoginAsync(LoginRequest dto);
 
-    Task<string> ChangePasswordAsync(string username, string oldPassword, string newPassword);
+    Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request);
 
     Task<string> GetUserAsync(string username);
 

@@ -27,9 +27,12 @@ public class ProjectRepository : IProjectRepository
         return entity?.MapToDomain();
     }
 
-    public async Task<IEnumerable<ProjectModel>> GetAllAsync(bool includeInactive=false)
+    public async Task<IEnumerable<ProjectModel>> GetAllAsync(bool includeInactive=false, Guid? clientId=null)
     {
-        var entities = await Projects(includeInactive)
+        var query= Projects(includeInactive);
+        if(clientId.HasValue)
+            query=query.Where(p=> p.ClientId==clientId.Value);
+        var entities = await query
                 .OrderBy(p=> p.Name)
                 .ToListAsync();
         return entities.Select(e => e.MapToDomain()).ToList();

@@ -1,4 +1,6 @@
 
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimeSheet.Application.Auth;
 using TimeSheet.Application.Common.Exceptions;
@@ -25,6 +27,16 @@ public class AuthController : ControllerBase
 
         return Ok(await AuthService.LoginAsync(request));
 
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
+    {
+        var userid=Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        await AuthService.ChangePasswordAsync(userid, request);
+
+        return NoContent();
 
     }
 }

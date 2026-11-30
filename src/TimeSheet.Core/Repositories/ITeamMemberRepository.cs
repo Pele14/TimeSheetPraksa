@@ -14,5 +14,6 @@ public interface ITeamMemberRepository
 
     Task<TeamMemberModel?> GetByEmailAsync(string email);
     Task<bool> ExistsByEmailAsync(string email);
+    Task UpdatePasswordAsync(Guid id, string passwordHash);
 
 }

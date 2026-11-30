@@ -246,7 +246,20 @@ public class ProjectRepositoryTests
         {
             Assert.That(await new ProjectRepository(context).ExistsByNameAsync("arhiva"));
         }
+    }
 
+    [Test]
+    public async Task GetAllAsync_ByClient()
+    {
+        var(clientA,  lead)=await AddParentsAsync();
+        var(clientB, _)=await AddParentsAsync("Marko", "marko@gmail.com", "marko123");
+        await AddProjectAsync(clientA.Id, lead.Id, "Projekat A");
+        await AddProjectAsync(clientB.Id, lead.Id, "Projekat B");
+
+        using var context=database.CreateContext();
+        var result=await new ProjectRepository(context).GetAllAsync(clientId: clientA.Id);
+
+        Assert.That(result.Select(p=> p.Name), Is.EqualTo(new[] {"Projekat A"}));
 
     }
 

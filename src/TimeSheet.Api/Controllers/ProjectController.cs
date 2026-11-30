@@ -25,9 +25,9 @@ public class ProjectController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<ProjectResponse>> GetAll([FromQuery]bool includeInactive, CancellationToken cancellationToken)
+    public async Task<ActionResult<ProjectResponse>> GetAll([FromQuery]GetProjectsRequest request, CancellationToken cancellationToken)
     {
-        return Ok(await Mediator.Send(new GetProjectsQuery(includeInactive), cancellationToken));
+        return Ok(await Mediator.Send(new GetProjectsQuery(request), cancellationToken));
     }
 
     [HttpGet("{id:guid}")]
