@@ -2,6 +2,10 @@
   <Folder Name="/Auth/">
     <Project Path="src/TimeSheet.Auth.Api/TimeSheet.Auth.Api.csproj" />
   </Folder>
+  <Folder Name="/reporting/" />
+  <Folder Name="/reporting/src/">
+    <Project Path="reporting/src/Reporting.Application/Reporting.Application.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/TimeSheet.Api/TimeSheet.Api.csproj" />
     <Project Path="src/TimeSheet.Core/TimeSheet.Core.csproj" />
