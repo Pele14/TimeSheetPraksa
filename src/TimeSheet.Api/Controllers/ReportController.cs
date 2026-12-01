@@ -30,9 +30,9 @@ public class ReportsController : ControllerBase
     }
 
     [HttpGet("export")]
-    public async Task<IActionResult>Export([FromQuery]GetReportRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult>Export([FromQuery]GetReportRequest request, [FromQuery] ExportFormat format, CancellationToken cancellationToken)
     {
-        var file=await _mediator.Send(new ExportReportQuery(request), cancellationToken);
+        var file=await _mediator.Send(new ExportReportQuery(request, format), cancellationToken);
         return File(file.Content, file.ContentType, file.FileName);
 
     }

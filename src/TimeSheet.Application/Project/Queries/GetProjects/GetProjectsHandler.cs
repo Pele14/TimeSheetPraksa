@@ -20,7 +20,7 @@ public class GetProjectsHandler : IRequestHandler<GetProjectsQuery, ProjectsResp
     public async Task<ProjectsResponse> Handle(GetProjectsQuery query, CancellationToken cancellationToken)
     {
         var request=query.Request;
-        var projects = await ProjectRepository.GetAllAsync(request.IncludeInactive, request.ClientId);
+        var projects = await ProjectRepository.GetAllAsync(request.IncludeInactive, request.ClientId, request.LeadId);
         var clients= await ClientRepository.GetAllAsync();
         var clientName=clients.ToDictionary(c=>c.Id, c=>c.Name);
         return new ProjectsResponse

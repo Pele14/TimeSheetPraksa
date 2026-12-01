@@ -51,7 +51,8 @@ public class ReportRepository : IReportRepository
                 ProjectName=x.p.Name,
                 CategoryName=x.cat.Name,
                 Description=x.te.Description,
-                Time=x.te.Hours +(x.te.Overtime ?? 0)
+                Time=x.te.Hours +(x.te.Overtime ?? 0),
+                TeamMemberId=x.tm.Id
             })
             .ToListAsync();
     }

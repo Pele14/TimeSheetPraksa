@@ -64,7 +64,7 @@ public class GetAllProjectsHandlerTests
 
         await context.Handler.Handle(context.CreateQuery(includeInactive: true), CancellationToken.None);
 
-        context.ProjectRepositoryMock.Verify(r=> r.GetAllAsync(true), Times.Once);
+        context.ProjectRepositoryMock.Verify(r => r.GetAllAsync(true), Times.Once);
 
 
     }

@@ -32,7 +32,8 @@ public class GetReportHandler : IRequestHandler<GetReportQuery, ReportResponse>
                 ProjectName=i.ProjectName,
                 CategoryName=i.CategoryName,
                 Description=i.Description,
-                Time=i.Time
+                Time=i.Time,
+                TeamMemberId=i.TeamMemberId
             }).ToList()
         };
     }

@@ -27,13 +27,15 @@ public class ProjectRepository : IProjectRepository
         return entity?.MapToDomain();
     }
 
-    public async Task<IEnumerable<ProjectModel>> GetAllAsync(bool includeInactive=false, Guid? clientId=null)
+    public async Task<IEnumerable<ProjectModel>> GetAllAsync(bool includeInactive=false, Guid? clientId=null, Guid? leadId=null)
     {
         var query= Projects(includeInactive);
         if(clientId.HasValue)
-            query=query.Where(p=> p.ClientId==clientId.Value);
+            query=query.Where(p => p.ClientId==clientId.Value);
+        if(leadId.HasValue)
+            query=query.Where(p => p.TeamMemberId==leadId.Value);
         var entities = await query
-                .OrderBy(p=> p.Name)
+                .OrderBy(p => p.Name)
                 .ToListAsync();
         return entities.Select(e => e.MapToDomain()).ToList();
     }

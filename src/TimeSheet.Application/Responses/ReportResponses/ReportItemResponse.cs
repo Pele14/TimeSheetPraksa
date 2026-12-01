@@ -9,6 +9,5 @@ public class ReportItemResponse
     public string CategoryName{get; set;}=string.Empty;
     public string? Description{get; set;}
     public double Time{get; set;}
-
-
+    public Guid TeamMemberId{get; set;}
 }

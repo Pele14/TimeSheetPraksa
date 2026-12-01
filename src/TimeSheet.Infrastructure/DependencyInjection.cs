@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IReportExcelExporter, ReportExcelExporter>();
+        services.AddScoped<IReportPdfExporter, ReportPdfExporter>();
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<DataSeeder>();

@@ -20,17 +20,17 @@ public class ValidationBehavior<TRequest, TResponse>: IPipelineBehavior<TRequest
             return await next();
 
 
-        var context=new ValidationContext<TRequest>(request);
+        var context = new ValidationContext<TRequest>(request);
 
-        var results=await Task.WhenAll(
-            Validators.Select(v=> v.ValidateAsync(context, cancellationToken)));
+        var results = await Task.WhenAll(Validators
+        .Select(v=> v.ValidateAsync(context, cancellationToken)));
         
-        var failure=results
+        var failure = results
             .SelectMany(r=> r.Errors)
             .Where(f=> f is not null)
             .ToList();
 
-        if(failure.Count()>0)
+        if(failure.Count() > 0)
             throw new ValidationException(failure);
 
         return await next();
