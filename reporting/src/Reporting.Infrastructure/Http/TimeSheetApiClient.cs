@@ -1,19 +1,24 @@
 using System.Net;
+using System.Net.Http;
 using System.Net.Http.Json;
 using Reporting.Application.Abstractions;
 using Reporting.Application.Models;
 using Reporting.Application.Requests;
+using Reporting.Infrastructure.Options;
 
 namespace Reporting.Infrastructure.Http;
 
 public class TimeSheetApiClient : ITimeSheetApiClient
 {
-    private readonly HttpClient Http;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    public TimeSheetApiClient(HttpClient http)
+    public TimeSheetApiClient(IHttpClientFactory httpClientFactory)
     {
-        Http = http;
+        _httpClientFactory = httpClientFactory;
     }
+
+    private HttpClient CreateClient() => 
+        _httpClientFactory.CreateClient(TimeSheetApiOptions.ClientName);
 
     public Task<ProjectModel?> GetProjectAsync(Guid id, CancellationToken cancellationToken)
         => GetOrNullAsync<ProjectModel>($"api/Project/{id}", cancellationToken);
@@ -26,11 +31,12 @@ public class TimeSheetApiClient : ITimeSheetApiClient
 
     public async Task<List<ProjectModel>> GetProjectsAsync(Guid? clientId, Guid? leadId, CancellationToken cancellationToken)
     {
+        var client = CreateClient();
         var query = new List<string> { "includeInactive=true" };
         if (clientId.HasValue) query.Add($"clientId={clientId}");
         if (leadId.HasValue) query.Add($"leadId={leadId}");
 
-        var result = await Http.GetFromJsonAsync<ProjectsModel>(
+        var result = await client.GetFromJsonAsync<ProjectsModel>(
             $"api/Project?{string.Join("&", query)}", cancellationToken);
 
         return result?.Projects ?? new List<ProjectModel>();
@@ -38,6 +44,7 @@ public class TimeSheetApiClient : ITimeSheetApiClient
 
     public async Task<ReportModel> GetReportAsync(ReportFilterRequest filter, CancellationToken cancellationToken)
     {
+        var client = CreateClient();
         var query = new List<string>();
         if (filter.TeamMemberId.HasValue) query.Add($"teamMemberId={filter.TeamMemberId}");
         if (filter.ClientId.HasValue) query.Add($"clientId={filter.ClientId}");
@@ -48,13 +55,15 @@ public class TimeSheetApiClient : ITimeSheetApiClient
 
         var url = query.Count > 0 ? $"api/Report?{string.Join("&", query)}" : "api/Report";
 
-        return await Http.GetFromJsonAsync<ReportModel>(url, cancellationToken)
+        return await client.GetFromJsonAsync<ReportModel>(url, cancellationToken)
             ?? new ReportModel();
     }
 
     private async Task<T?> GetOrNullAsync<T>(string url, CancellationToken cancellationToken) where T : class
     {
-        var response = await Http.GetAsync(url, cancellationToken);
+        var client=CreateClient();
+
+        var response = await client.GetAsync(url, cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
             return null;

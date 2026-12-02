@@ -1,5 +1,6 @@
 
 
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework.Internal;
 using SQLitePCL;
@@ -169,8 +170,8 @@ public class ClientRepositoryTests
         using var context= database.CreateContext();
         var repository=new ClientRepository(context);
 
-        Assert.ThrowsAsync<DbUpdateException>(()=>
-            repository.AddAsync(TestData.CreateClient(name: "VegaIT")));
+        Assert.ThrowsAsync(Is.InstanceOf<DbException>(), 
+        async () => await repository.AddAsync(TestData.CreateClient(name: "VegaIT")));
 
     }
 

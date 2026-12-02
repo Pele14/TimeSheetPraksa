@@ -1,5 +1,6 @@
 
 
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework.Constraints;
 using SQLitePCL;
@@ -184,8 +185,8 @@ public class ProjectRepositoryTests
         using var context= database.CreateContext();
         var repository=new ProjectRepository(context);
 
-        Assert.ThrowsAsync<DbUpdateException>(()=>
-            repository.AddAsync(TestData.CreateProject(client.Id, lead.Id, "Project")));
+        Assert.ThrowsAsync(Is.InstanceOf<DbException>(),
+           async () => await repository.AddAsync(TestData.CreateProject(client.Id, lead.Id, "Project")));
 
     }
 

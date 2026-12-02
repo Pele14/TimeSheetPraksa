@@ -19,41 +19,35 @@ public class ReportRepository : IReportRepository
 
     public async Task<List<ReportItem>> GetReportAsync(ReportFilter filter)
     {
-        var query=
-            from te in _context.TimeEntries
-            join p in _context.Projects.IgnoreQueryFilters([ProjectFilters.ActiveOnly]) on te.ProjectId equals p.Id
-            join c in _context.Clients on p.ClientId equals c.Id
-            join cat in _context.Categories on te.CategoryId equals cat.Id
-            join tm in _context.TeamMembers on te.TeamMemberId equals tm.Id
-            select new{te, p, c, cat, tm};
-
-        if(filter.TeamMemberId.HasValue)
-            query=query.Where(x=> x.te.TeamMemberId== filter.TeamMemberId.Value);
-        if(filter.ClientId.HasValue)
-            query=query.Where(x=> x.p.ClientId== filter.ClientId.Value);
-        if(filter.CategoryId.HasValue)
-            query=query.Where(x=> x.te.CategoryId==filter.CategoryId.Value);
-        if(filter.ProjectId.HasValue)
-            query=query.Where(x=> x.te.ProjectId==filter.ProjectId.Value);
-        if(filter.StartDate.HasValue)
-            query=query.Where(x=> x.te.Date>= filter.StartDate.Value);
-        if(filter.EndDate.HasValue)
-            query=query.Where(x=> x.te.Date<= filter.EndDate.Value);
-        
-        return await query
-            .OrderBy(x=> x.te.Date)
-            .ThenBy(x=> x.tm.Name)
-            .Select(x=> new ReportItem
-            {
-                Date=x.te.Date,
-                TeamMemberName=x.tm.Name,
-                ClientName=x.c.Name,
-                ProjectName=x.p.Name,
-                CategoryName=x.cat.Name,
-                Description=x.te.Description,
-                Time=x.te.Hours +(x.te.Overtime ?? 0),
-                TeamMemberId=x.tm.Id
-            })
+        return await _context.Database
+            .SqlQuery<ReportItem>($"""
+                SELECT
+                    te.Date   AS Date,
+                    tm.Id   AS TeamMemberId,
+                    tm.Name  AS TeamMemberName,
+                    c.Name  AS ClientName,
+                    p.Name  AS ProjectName,
+                    cat.Name  AS CategoryName,
+                    te.Description  As Description,
+                    te.Hours + COALESCE(te.Overtime, 0)   AS TIME
+                FROM TimeENtries te
+                INNER JOIN Projects  p  ON  te.ProjectId = p.Id
+                INNER JOIN Clients  c  ON  p.ClientId = c.Id
+                INNER JOIN Categories   cat  ON  te.CategoryId = cat.Id
+                INNER JOIN TeamMembers tm   ON  te.TeamMemberId = tm.Id
+                WHERE te.IsDeleted = 0
+                    AND p.IsDeleted = 0
+                    AND c.IsDeleted = 0
+                    AND cat.IsDeleted = 0
+                    AND tm.IsDeleted = 0
+                    AND ({filter.TeamMemberId} IS NULL OR te.TeamMemberId = {filter.TeamMemberId})
+                    AND ({filter.ClientId}  IS NULL OR p.ClientId = {filter.ClientId})
+                    AND ({filter.ProjectId} IS NULL OR te.ProjectId = {filter.ProjectId})
+                    AND ({filter.CategoryId} IS NULL OR te.CategoryId = {filter.CategoryId})
+                    AND ({filter.StartDate} IS NULL OR te.Date >= {filter.StartDate})
+                    AND ({filter.EndDate} IS NULL OR te.Date <= {filter.EndDate})
+                ORDER BY te.Date, tm.Name
+            """)
             .ToListAsync();
     }
 }

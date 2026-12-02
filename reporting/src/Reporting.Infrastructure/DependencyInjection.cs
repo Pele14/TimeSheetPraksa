@@ -5,6 +5,7 @@ using Reporting.Application.Abstractions;
 using Reporting.Infrastructure.Http;
 using Reporting.Infrastructure.Options;
 
+
 namespace Reporting.Infrastructure;
 
 public static class DependencyInjection
@@ -16,12 +17,14 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddTransient<ForwardAuthorizationHandler>();
 
-        services.AddHttpClient<ITimeSheetApiClient, TimeSheetApiClient>((serviceProvider, client)=>
+        services.AddHttpClient(TimeSheetApiOptions.ClientName, (serviceProvider, client) =>
         {
             var options= serviceProvider.GetRequiredService<IOptions<TimeSheetApiOptions>>().Value;
             client.BaseAddress= new Uri(options.BaseUrl);
         })
             .AddHttpMessageHandler<ForwardAuthorizationHandler>();
+        
+        services.AddScoped<ITimeSheetApiClient, TimeSheetApiClient>();
 
         return services;
     }

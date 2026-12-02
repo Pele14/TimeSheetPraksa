@@ -11,70 +11,112 @@ namespace TimeSheet.Infrastructure.Repositories;
 public class ProjectRepository : IProjectRepository
 {
     private readonly AppDbContext _context;
-
+    private const int ActiveStatus = (int)ProjectStatus.Active;
     public ProjectRepository(AppDbContext context)
     {
         _context = context;
     }
-    private IQueryable<Project> Projects(bool includeInactive)=>
-        includeInactive
-            ? _context.Projects.IgnoreQueryFilters([ProjectFilters.ActiveOnly])
-            : _context.Projects;
-
     public async Task<ProjectModel?> GetByIdAsync(Guid id,bool includeInactive=false)
     {
-        var entity = await Projects(includeInactive).FirstOrDefaultAsync(p=> p.Id==id);
+        var entity = await _context.Projects
+            .FromSql($"""
+                SELECT * FROM Projects
+                WHERE Id = {id}
+                AND IsDeleted = 0
+                AND ({includeInactive} = 1 OR ProjectStatus = {ActiveStatus})
+            """)
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync();
+
         return entity?.MapToDomain();
     }
 
     public async Task<IEnumerable<ProjectModel>> GetAllAsync(bool includeInactive=false, Guid? clientId=null, Guid? leadId=null)
     {
-        var query= Projects(includeInactive);
-        if(clientId.HasValue)
-            query=query.Where(p => p.ClientId==clientId.Value);
-        if(leadId.HasValue)
-            query=query.Where(p => p.TeamMemberId==leadId.Value);
-        var entities = await query
-                .OrderBy(p => p.Name)
-                .ToListAsync();
+        var entities = await _context.Projects
+            .FromSql($"""
+                SELECT * FROM Projects
+                WHERE IsDeleted = 0
+                 AND ({includeInactive} = 1 OR ProjectStatus = {ActiveStatus})
+                 AND ({clientId} IS NULL OR ClientId = {clientId})
+                 AND ({leadId} IS NULL OR TeamMemberId = {leadId})
+                ORDER BY Name
+            """)
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .ToListAsync();
+
         return entities.Select(e => e.MapToDomain()).ToList();
     }
 
-    public async Task AddAsync(ProjectModel Project)
+    public async Task AddAsync(ProjectModel project)
     {
-        await _context.Projects.AddAsync(Project.MapToEntity());
-        await _context.SaveChangesAsync();
+        var e = project.MapToEntity();
+        var now = DateTime.UtcNow;
+
+        await _context.Database.ExecuteSqlAsync($"""
+            INSERT INTO Projects
+                (Id, Name, Description, ProjectStatus, ClientId, TeamMemberId, IsDeleted, CreatedAt)
+            VALUES
+                ({e.Id}, {e.Name}, {e.Description}, {(int)e.ProjectStatus}, {e.ClientId}, {e.TeamMemberId}, 0, {now})
+        """);
     }
 
     public async Task UpdateAsync(ProjectModel project)
     {
-        var entity = await Projects(includeInactive: true).FirstOrDefaultAsync(p=> p.Id==project.Id)
-          ?? throw new KeyNotFoundException($"Project {project.Id} doesnt exist.");
+       var e = project.MapToEntity();
+       var now = DateTime.UtcNow;
 
-        project.UpdateEntity(entity);
-        await _context.SaveChangesAsync();
+       var rows = await _context.Database.ExecuteSqlAsync($"""
+            UPDATE Projects
+            SET Name = {e.Name},
+                Description = {e.Description},
+                ProjectStatus = {(int)e.ProjectStatus},
+                ClientId = {e.ClientId},
+                TeamMemberId = {e.TeamMemberId},
+                UpdatedAt = {now}
+            WHERE Id = {e.Id} AND IsDeleted = 0
+       """);
+
+       if(rows == 0)
+        throw new KeyNotFoundException($"Project {project.Id} doesnt exist");
     }
 
     public async Task DeleteAsync(Guid id)
     {
-        var Project = await Projects(includeInactive: true).FirstOrDefaultAsync(p=> p.Id==id);
-        if (Project != null)
-        {
-            var timEntries=await _context.TimeEntries
-                    .Where(te=>te.ProjectId==id)
-                    .ToListAsync();
-            _context.TimeEntries.RemoveRange(timEntries);        
-            _context.Projects.Remove(Project);
-            await _context.SaveChangesAsync();
-        }
-        else
+        var now = DateTime.UtcNow;
+
+        await using var transacton = await _context.Database.BeginTransactionAsync();
+
+        var rows = await _context.Database.ExecuteSqlAsync($"""
+            UPDATE Projects
+            SET IsDeleted = 1, DeletedAt = {now}
+            WHERE Id = {id} AND IsDeleted = 0
+        """);
+
+        if(rows == 0)
             throw new KeyNotFoundException("Id doesnt exist");
+
+        await _context.Database.ExecuteSqlAsync($""""
+            UPDATE TimeEntries
+            SET IsDeleted = 1, DeletedAt = {now}
+            Where ProjectId = {id} AND IsDeleted = 0
+        """");
+
+        await transacton.CommitAsync();
     }
     public async Task<bool> ExistsByNameAsync(string name)
     {
         var normalized = name.Trim().ToLower();
-        return await Projects(includeInactive: true).AnyAsync(p => p.Name.ToLower() == normalized);
-
+        return await _context.Database
+            .SqlQuery<bool>($"""
+                SELECT EXISTS(
+                    SELECT 1 FROM Projects
+                    WHERE lower(Name) = {normalized} AND IsDeleted = 0
+                ) AS "Value"
+            """)
+            .SingleAsync();
 
     }
 

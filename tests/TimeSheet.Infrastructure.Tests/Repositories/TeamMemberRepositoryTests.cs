@@ -1,5 +1,6 @@
 
 
+using System.Data.Common;
 using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework.Internal;
@@ -260,8 +261,8 @@ public class TeamMemberRepositoryTests
         using var context= database.CreateContext();
         var repository=new TeamMemberRepository(context);
 
-        Assert.ThrowsAsync<DbUpdateException>(()=>
-            repository.AddAsync(TestData.CreateMember(email: "aleksa@gmail.com")));
+        Assert.ThrowsAsync(Is.InstanceOf<DbException>(), 
+           async () => await repository.AddAsync(TestData.CreateMember(email: "aleksa@gmail.com")));
 
     }
 

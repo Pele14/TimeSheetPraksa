@@ -22,7 +22,13 @@ public class CategoryRepository: ICategoryRepository
     public async Task<List<CategoryModel>> GetAllAsync()
     {
         var entities= await _context.Categories
-            .OrderBy(c=> c.Name)
+            .FromSql($"""
+                SELECT * FROM Categories
+                WHERE IsDeleted = 0
+                ORDER BY Name
+            """)
+            .IgnoreQueryFilters()
+            .AsNoTracking()
             .ToListAsync();
 
         return entities.Select(c=>c.MapToDomain()).ToList();
@@ -30,7 +36,15 @@ public class CategoryRepository: ICategoryRepository
 
     public async Task<CategoryModel?> GetByIdAsync(Guid id)
     {
-        var entity= await _context.Categories.FindAsync(id);
+        var entity= await _context.Categories
+            .FromSql($"""
+                SELECT * FROM Categories
+                WHERE Id = {id} AND IsDeleted = 0
+            """)
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync();
+        
         return entity?.MapToDomain();
     }
 }
