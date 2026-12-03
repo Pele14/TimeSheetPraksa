@@ -14,14 +14,14 @@ namespace TimeSheet.Infrastructure.Security;
 public class TokenService : ITokenService
 {
 
-    private readonly JwtSettings jwtSettings;
-    private readonly SigningCredentials signingCredentials;
+    private readonly JwtSettings _jwtSettings;
+    private readonly SigningCredentials _signingCredentials;
     public TokenService(IOptions<JwtSettings> jwtSettingsOptions)
     {
-        jwtSettings = jwtSettingsOptions.Value;
-        var keyBytes = System.Text.Encoding.UTF8.GetBytes(jwtSettings.SecretKey);
+        _jwtSettings = jwtSettingsOptions.Value;
+        var keyBytes = System.Text.Encoding.UTF8.GetBytes(_jwtSettings.SecretKey);
         var securityKey = new SymmetricSecurityKey(keyBytes);
-        signingCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+        _signingCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
     }
 
     public string GenerateToken(Guid userId, string role)
@@ -35,10 +35,10 @@ public class TokenService : ITokenService
                     new Claim(ClaimTypes.Role, role.ToString())
 
                 }),
-            Expires = DateTime.UtcNow.AddMinutes(jwtSettings.ExpirationMinutes),
-            Issuer = jwtSettings.Issuer,
-            Audience = jwtSettings.Audience,
-            SigningCredentials = signingCredentials
+            Expires = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes),
+            Issuer = _jwtSettings.Issuer,
+            Audience = _jwtSettings.Audience,
+            SigningCredentials = _signingCredentials
         };
         return new JsonWebTokenHandler().CreateToken(tokenDescriptor);
     }
