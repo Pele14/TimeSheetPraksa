@@ -22,10 +22,7 @@ public class GetTimeEntryHandlerTests
     [Test]
     public void Handle_TimeEntryNotFound_ThrowsNotFoundException()
     {
-        context.WithTimeEntryNotFound()
-               .WithProjectExisting()
-               .WithClientExisting()
-               .WithCategoryExisting();
+        context.WithTimeEntry(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.GetQuery(), CancellationToken.None));
@@ -34,10 +31,10 @@ public class GetTimeEntryHandlerTests
     [Test]
     public async Task Handle_TimeEntryFound()
     {
-        context.WithTimeEntryExisting()
-               .WithClientExisting()
-               .WithCategoryExisting()
-               .WithProjectExisting();
+        context.WithTimeEntry(exists: true)
+               .WithClient(exists: true)
+               .WithCategory(exists: true)
+               .WithProject(exists: true);
 
         var result = await context.Handler.Handle(context.GetQuery(), CancellationToken.None);
 
@@ -55,10 +52,10 @@ public class GetTimeEntryHandlerTests
     [Test]
     public async Task Handle_MissingClient()
     {
-        context.WithTimeEntryExisting()
-               .WithProjectExisting()
-               .WithClientNotFound()
-               .WithCategoryExisting();
+        context.WithTimeEntry(exists: true)
+               .WithProject(exists: true)
+               .WithClient(exists: false)
+               .WithCategory(exists: true);
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.GetQuery(), CancellationToken.None));
 
@@ -68,7 +65,7 @@ public class GetTimeEntryHandlerTests
     [Test]
     public void Handle_NotOwner()
     {
-        context.WithTimeEntryExisting()
+        context.WithTimeEntry(exists: true)
                .WithDifferentUser();
 
         Assert.ThrowsAsync<ForbiddenException>(() =>
@@ -78,10 +75,10 @@ public class GetTimeEntryHandlerTests
     [Test]
     public async Task Handle_MissingProject()
     {
-        context.WithTimeEntryExisting()
-               .WithProjectNotFound()
-               .WithClientExisting()
-               .WithCategoryExisting();
+        context.WithTimeEntry(exists: true)
+               .WithProject(exists: false)
+               .WithClient(exists: true)
+               .WithCategory(exists: true);
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.GetQuery(), CancellationToken.None));
     }
@@ -89,10 +86,10 @@ public class GetTimeEntryHandlerTests
     [Test]
     public async Task Handle_MissingCategory()
     {
-        context.WithTimeEntryExisting()
-               .WithProjectExisting()
-               .WithClientExisting()
-               .WithCategoryNotFound();
+        context.WithTimeEntry(exists: true)
+               .WithProject(exists: true)
+               .WithClient(exists: true)
+               .WithCategory(exists: false);
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.GetQuery(), CancellationToken.None));
     }
@@ -129,62 +126,53 @@ public class GetTimeEntryTestContext
         return new GetTimeEntryByIdQuery(timeEntryId);
     }
 
-    public GetTimeEntryTestContext WithTimeEntryExisting()
+    public GetTimeEntryTestContext WithTimeEntry(bool exists)
     {
+        var timeEntry = exists
+            ? new TimeEntryModel(timeEntryId, new DateOnly(2026, 11, 25),
+                Hours, 0.5, "Opis",
+                project: projectId,
+                category: categoryId,
+                teammember: memberId)
+            : null;
+
         TimeEntryRepositoryMock
             .Setup(r => r.GetByIdAsync(timeEntryId))
-            .ReturnsAsync(new TimeEntryModel(timeEntryId, new DateOnly(2026, 11, 25),
-            Hours, 0.5, "Opis",
-            project: projectId,
-            category: categoryId,
-            teammember: memberId));
+            .ReturnsAsync(timeEntry);
 
         return this;
     }
 
-    public GetTimeEntryTestContext WithTimeEntryNotFound()
-    {
-        TimeEntryRepositoryMock
-            .Setup(r => r.GetByIdAsync(timeEntryId))
-            .ReturnsAsync((TimeEntryModel?)null);
 
-        return this;
-    }
-
-    public GetTimeEntryTestContext WithClientExisting()
+    public GetTimeEntryTestContext WithClient(bool exists)
     {
-        ClientRepositoryMock
-            .Setup(r => r.GetByIdAsync(clientId))
-            .ReturnsAsync(new ClientModel(
+        var client = exists
+            ? new ClientModel(
                 clientId, ClientName, "Bulevar 10", "Novi Sad", "21000", Country.Serbia
-            ));
+            )
+            : null;
 
-        return this;
-    }
-
-    public GetTimeEntryTestContext WithClientNotFound()
-    {
         ClientRepositoryMock
             .Setup(r => r.GetByIdAsync(clientId))
-            .ReturnsAsync((ClientModel?)null);
+            .ReturnsAsync(client);
 
         return this;
     }
 
-    public GetTimeEntryTestContext WithProjectExisting()
+
+    public GetTimeEntryTestContext WithProject(bool exists)
     {
+        var project = exists
+            ? new ProjectModel(projectId, ProjectName, "Descripion", ProjectStatus.Active, clientId, memberId)
+            : null;
+
         ProjectRepositoryMock
             .Setup(r => r.GetByIdAsync(projectId, true))
-            .ReturnsAsync(new ProjectModel(projectId, ProjectName, "Descripion", ProjectStatus.Active, clientId, memberId));
+            .ReturnsAsync(project);
+       
         return this;
     }
-    public GetTimeEntryTestContext WithProjectNotFound()
-    {
-        ProjectRepositoryMock
-            .Setup(r => r.GetByIdAsync(projectId, true))
-            .ReturnsAsync((ProjectModel?)null);
-        return this;
-    }
+ 
     public GetTimeEntryTestContext WithDifferentUser()
     {
         CurrentUserServiceMock
@@ -193,18 +181,16 @@ public class GetTimeEntryTestContext
         return this;
     }
 
-    public GetTimeEntryTestContext WithCategoryExisting()
-    {
+    public GetTimeEntryTestContext WithCategory(bool exists)
+    { 
+        var category = exists
+            ? new CategoryModel(categoryId, CategoryName)
+            : null;
+        
         CategoryRepositoryMock
             .Setup(r => r.GetByIdAsync(categoryId))
-            .ReturnsAsync(new CategoryModel(categoryId, CategoryName));
-        return this;
-    }
-    public GetTimeEntryTestContext WithCategoryNotFound()
-    {
-        CategoryRepositoryMock
-            .Setup(r => r.GetByIdAsync(categoryId))
-            .ReturnsAsync((CategoryModel?)null);
+            .ReturnsAsync(category);
+        
         return this;
     }
 

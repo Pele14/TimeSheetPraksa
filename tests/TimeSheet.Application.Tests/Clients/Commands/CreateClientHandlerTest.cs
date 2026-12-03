@@ -28,7 +28,7 @@ public class CreateClientHandlerTests
     [Test]
     public void Handle_NamelAlreadyExists()
     {
-        context.WithNameTaken();
+        context.WithName(isAvailable: true);
 
         Assert.ThrowsAsync<ConflictException>(() =>
             context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
@@ -39,7 +39,7 @@ public class CreateClientHandlerTests
     [Test]
     public async Task Handle_ValidCommand()
     {
-        context.WithNameAvailable();
+        context.WithName(isAvailable: false);
 
         var result = await context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None);
 
@@ -77,21 +77,13 @@ public class CreateClientTestContext
         });
     }
 
-    public CreateClientTestContext WithNameTaken()
+    public CreateClientTestContext WithName(bool isAvailable)
     {
         RepositoryMock
             .Setup(r => r.ExistsByNameAsync(Name))
-            .ReturnsAsync(true);
+            .ReturnsAsync(isAvailable);
 
         return this;
     }
 
-    public CreateClientTestContext WithNameAvailable()
-    {
-        RepositoryMock
-            .Setup(r => r.ExistsByNameAsync(Name))
-            .ReturnsAsync(false);
-
-        return this;
-    }
 }

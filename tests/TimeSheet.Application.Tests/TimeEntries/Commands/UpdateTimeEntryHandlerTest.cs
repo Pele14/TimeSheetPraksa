@@ -30,9 +30,9 @@ public class UpdateTimeEntryHandlerTests
     [Test]
     public async Task Handle_ValidCommand()
     {
-        context.WithProjectExisting()
-               .WithCategoryExisting()
-               .WithTimeEntryExisting();
+        context.WithProject(exists: true)
+               .WithCategory(exists: true)
+               .WithTimeEntry(exists: true);
 
         await context.Handler.Handle(context.UpdateValidCommand(), CancellationToken.None);
 
@@ -49,9 +49,7 @@ public class UpdateTimeEntryHandlerTests
     [Test]
     public async Task Handle_TimeEntryNotFound()
     {
-        context.WithTimeEntryNotFound()
-               .WithCategoryExisting()
-               .WithProjectExisting();
+        context.WithTimeEntry(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.UpdateValidCommand(), CancellationToken.None));
@@ -62,9 +60,9 @@ public class UpdateTimeEntryHandlerTests
     [Test]
     public void Handle_NotOwner()
     {
-        context.WithTimeEntryExisting()
-               .WithProjectExisting()
-               .WithCategoryExisting()
+        context.WithTimeEntry(exists: true)
+               .WithProject(exists: true)
+               .WithCategory(exists: true)
                .WithDifferentUser();
 
         Assert.ThrowsAsync<ForbiddenException>(() =>
@@ -76,9 +74,9 @@ public class UpdateTimeEntryHandlerTests
     [Test]
     public async Task Handle_ProjectNotFound()
     {
-        context.WithTimeEntryExisting()
-               .WithCategoryExisting()
-               .WithProjectNotFound();
+        context.WithTimeEntry(exists: true)
+               .WithCategory(exists: true)
+               .WithProject(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.UpdateValidCommand(), CancellationToken.None));
@@ -89,9 +87,9 @@ public class UpdateTimeEntryHandlerTests
     [Test]
     public async Task Handle_CategoryNotFound()
     {
-        context.WithProjectExisting()
-               .WithCategoryNotFound()
-               .WithTimeEntryExisting();
+        context.WithProject(exists: true)
+               .WithCategory(exists: false)
+               .WithTimeEntry(exists: true);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.UpdateValidCommand(), CancellationToken.None));
@@ -102,9 +100,9 @@ public class UpdateTimeEntryHandlerTests
     [Test]
     public async Task Handle_InvalidHours()
     {
-        context.WithProjectExisting()
-               .WithCategoryExisting()
-               .WithTimeEntryExisting();
+        context.WithProject(exists: true)
+               .WithCategory(exists: true)
+               .WithTimeEntry(exists: true);
 
         Assert.ThrowsAsync<DomainException>(() =>
             context.Handler.Handle(context.UpdateCommandWithHours(30), CancellationToken.None));
@@ -164,39 +162,31 @@ public class UpdateTimeEntryTestContext
     }
 
 
-    public UpdateTimeEntryTestContext WithTimeEntryExisting()
+    public UpdateTimeEntryTestContext WithTimeEntry(bool exists)
     {
-        TimeEntryRepositoryMock
-            .Setup(r => r.GetByIdAsync(timeEntryId))
-            .ReturnsAsync(new TimeEntryModel(timeEntryId, new DateOnly(2026, 11, 25), 7.5, 0.5, "Staro",
+        var timeEntry = exists
+            ? new TimeEntryModel(timeEntryId, new DateOnly(2026, 11, 25), 7.5, 0.5, "Staro",
              project: oldProjectId,
              category: oldCategoryId,
-             teammember: memberId));
-        return this;
-    }
+             teammember: memberId)
+            : null;
 
-    public UpdateTimeEntryTestContext WithTimeEntryNotFound()
-    {
         TimeEntryRepositoryMock
             .Setup(r => r.GetByIdAsync(timeEntryId))
-            .ReturnsAsync((TimeEntryModel?)null);
+            .ReturnsAsync(timeEntry);
+        
         return this;
     }
 
-
-
-    public UpdateTimeEntryTestContext WithProjectExisting()
+    public UpdateTimeEntryTestContext WithProject(bool exists)
     {
+        var project = exists
+            ? new ProjectModel(newProjectId, "ProjectName", "Descripion", ProjectStatus.Active, clinetId, memberId)
+            : null;
+
         ProjectRepositoryMock
             .Setup(r => r.GetByIdAsync(newProjectId, false))
-            .ReturnsAsync(new ProjectModel(newProjectId, "ProjectName", "Descripion", ProjectStatus.Active, clinetId, memberId));
-        return this;
-    }
-    public UpdateTimeEntryTestContext WithProjectNotFound()
-    {
-        ProjectRepositoryMock
-            .Setup(r => r.GetByIdAsync(newProjectId, false))
-            .ReturnsAsync((ProjectModel?)null);
+            .ReturnsAsync(project);
         return this;
     }
     public UpdateTimeEntryTestContext WithDifferentUser()
@@ -207,21 +197,18 @@ public class UpdateTimeEntryTestContext
         return this;
     }
 
-    public UpdateTimeEntryTestContext WithCategoryExisting()
+    public UpdateTimeEntryTestContext WithCategory(bool exists)
     {
-        CategoryRepositoryMock
-            .Setup(r => r.GetByIdAsync(newCategoryId))
-            .ReturnsAsync(new CategoryModel(newCategoryId, "Design"));
-        return this;
-    }
-    public UpdateTimeEntryTestContext WithCategoryNotFound()
-    {
-        CategoryRepositoryMock
-            .Setup(r => r.GetByIdAsync(newCategoryId))
-            .ReturnsAsync((CategoryModel?)null);
-        return this;
-    }
+        var category = exists
+            ? new CategoryModel(newCategoryId, "Design")
+            : null;
 
+        CategoryRepositoryMock
+            .Setup(r => r.GetByIdAsync(newCategoryId))
+            .ReturnsAsync(category);
+        
+        return this;
+    }
 
     public void VerifyTimeEntryNotUpdated()
     {

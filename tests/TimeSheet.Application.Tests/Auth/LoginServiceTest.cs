@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Timesheet.Domain.Entities;
 using TimeSheet.Application.Auth;
@@ -24,8 +25,8 @@ public class LoginServiceTests
     public async Task LoginAsync_Valid()
     {
         context
-            .WithMemberExisting()
-            .WithCorrectPassword();
+            .WithMember()
+            .WithPassword(isCorrect: true);
 
         var result = await context.AuthService.LoginAsync(context.CreateLoginRequest());
 
@@ -47,8 +48,8 @@ public class LoginServiceTests
     public void LoginAsync_WrongPassword()
     {
         context
-            .WithMemberExisting()
-            .WithWrongPassword();
+            .WithMember()
+            .WithPassword(isCorrect: false);
 
         Assert.ThrowsAsync<UnauthorizedException>(() =>
             context.AuthService.LoginAsync(
@@ -61,8 +62,8 @@ public class LoginServiceTests
     public async Task LoginAsync_Normalized()
     {
         context
-            .WithMemberExisting()
-            .WithCorrectPassword();
+            .WithMember()
+            .WithPassword(isCorrect: true);
 
         var result = await context.AuthService.LoginAsync(
             context.CreateLoginRequest(email: "  AleksA.PeLE03@gmail.COM  "));
@@ -73,7 +74,8 @@ public class LoginServiceTests
     [Test]
     public void LoginAsync_InactiveMember()
     {
-        context.WithInactiveMember();
+        context.WithMember(MemberStatus.Inactive)
+               .WithPassword(isCorrect: true);
 
         Assert.ThrowsAsync<ForbiddenException>(() =>
             context.AuthService.LoginAsync(context.CreateLoginRequest()));
@@ -105,7 +107,8 @@ public class LoginServiceTestContext
             PasswordHasherMock.Object,
             RepositoryMock.Object,
             new LoginValidator(),
-            new ChangePasswordValidator());
+            new ChangePasswordValidator(),
+            NullLogger<AuthService>.Instance);
 
         Member = new TeamMemberModel(
             Guid.NewGuid(), "Aleksa", "aleksa123", Email,
@@ -125,14 +128,6 @@ public class LoginServiceTestContext
         };
     }
 
-    public LoginServiceTestContext WithMemberExisting()
-    {
-        RepositoryMock
-            .Setup(r => r.GetByEmailAsync(Email))
-            .ReturnsAsync(Member);
-
-        return this;
-    }
 
     public LoginServiceTestContext WithMemberNotFound()
     {
@@ -143,34 +138,24 @@ public class LoginServiceTestContext
         return this;
     }
 
-    public LoginServiceTestContext WithCorrectPassword()
-    {
-        PasswordHasherMock
-            .Setup(h => h.Verify(Password, PasswordHash))
-            .Returns(true);
-
-        return this;
-    }
-    public LoginServiceTestContext WithInactiveMember()
-    {
+    public LoginServiceTestContext WithMember(MemberStatus status = MemberStatus.Active)
+    {   
+        var member = new TeamMemberModel(Member.Id, "Aleksa", "aleksa", Email, PasswordHash, 40, Role.User, status);
+        
         RepositoryMock
             .Setup(r => r.GetByEmailAsync(Email))
-            .ReturnsAsync(new TeamMemberModel(Guid.NewGuid(), "Aleksa", "aleksa", Email, PasswordHash, 40, Role.User, MemberStatus.Inactive));
-
-        PasswordHasherMock
-            .Setup(h => h.Verify(Password, PasswordHash))
-            .Returns(true);
+            .ReturnsAsync(member);
 
         return this;
 
 
     }
 
-    public LoginServiceTestContext WithWrongPassword()
+    public LoginServiceTestContext WithPassword(bool isCorrect)
     {
         PasswordHasherMock
-            .Setup(h => h.Verify(WrongPassword, PasswordHash))
-            .Returns(false);
+            .Setup(h => h.Verify(It.IsAny<string>(), PasswordHash))
+            .Returns(isCorrect);
 
         return this;
     }

@@ -21,7 +21,7 @@ public class DeleteProjectHandlerTests
     [Test]
     public void Handle_ProjectNotFound()
     {
-        context.WithProjectNotFound();
+        context.WithProject(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateCommand(), CancellationToken.None));
@@ -32,7 +32,7 @@ public class DeleteProjectHandlerTests
     [Test]
     public async Task Handle_ProjectWithoutTimeEntries()
     {
-        context.WithProjectExisting();
+        context.WithProject(exists: true);
 
         await context.Handler.Handle(context.CreateCommand(), CancellationToken.None);
 
@@ -60,27 +60,20 @@ public class DeleteProjectTestContext
         return new DeleteProjectCommand(ProjectId);
     }
 
-    public DeleteProjectTestContext WithProjectExisting()
+    public DeleteProjectTestContext WithProject(bool exists)
     {
-        ProjectRepositoryMock
-            .Setup(r => r.GetByIdAsync(ProjectId, true))
-            .ReturnsAsync(new ProjectModel(
+        var project = exists
+            ? new ProjectModel(
                 ProjectId, "VegaIT", "Description", ProjectStatus.Active,
-                Guid.NewGuid(), Guid.NewGuid()));
-
-        return this;
-    }
-
-    public DeleteProjectTestContext WithProjectNotFound()
-    {
-        ProjectRepositoryMock
+                Guid.NewGuid(), Guid.NewGuid())
+            : null;
+       
+       ProjectRepositoryMock
             .Setup(r => r.GetByIdAsync(ProjectId, true))
-            .ReturnsAsync((ProjectModel?)null);
+            .ReturnsAsync(project);
 
         return this;
     }
-
-
 
     public void VerifyProjectNotDeleted()
     {

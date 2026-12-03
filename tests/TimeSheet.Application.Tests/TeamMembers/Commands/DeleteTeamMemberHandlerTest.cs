@@ -20,7 +20,7 @@ public class DeleteTeamMemberHandlerTests
     [Test]
     public void Handle_MemberNotFound()
     {
-        context.WithMemberNotFound();
+        context.WithMember(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateCommand(), CancellationToken.None));
@@ -31,7 +31,7 @@ public class DeleteTeamMemberHandlerTests
     [Test]
     public async Task Handle_MemberFound()
     {
-        context.WithMemberExisting();
+        context.WithMember(exists: true);
 
         await context.Handler.Handle(context.CreateCommand(), CancellationToken.None);
 
@@ -56,22 +56,17 @@ public class DeleteTeamMemberTestContext
         return new DeleteTeamMemberCommand(MemberId);
     }
 
-    public DeleteTeamMemberTestContext WithMemberExisting()
+    public DeleteTeamMemberTestContext WithMember(bool exists)
     {
-        RepositoryMock
-            .Setup(r => r.GetByIdAsync(MemberId))
-            .ReturnsAsync(new TeamMemberModel(
+        var member = exists
+            ?new TeamMemberModel(
                 MemberId, "Aleksa", "aleksa123", "aleksa.pele03@gmail.com",
-                "hashed-password", 40, Role.User, MemberStatus.Active));
+                "hashed-password", 40, Role.User, MemberStatus.Active)
+            : null;
 
-        return this;
-    }
-
-    public DeleteTeamMemberTestContext WithMemberNotFound()
-    {
         RepositoryMock
             .Setup(r => r.GetByIdAsync(MemberId))
-            .ReturnsAsync((TeamMemberModel?)null);
+            .ReturnsAsync(member);
 
         return this;
     }

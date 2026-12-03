@@ -21,7 +21,7 @@ public class DeleteClientHandlerTests
     [Test]
     public void Handle_ClientNotFound()
     {
-        context.WithClientNotFound();
+        context.WithClient(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateCommand(), CancellationToken.None));
@@ -32,7 +32,7 @@ public class DeleteClientHandlerTests
     [Test]
     public async Task Handle_ClientWithoutProjects()
     {
-        context.WithClientExisting();
+        context.WithClient(exists: true);
 
         await context.Handler.Handle(context.CreateCommand(), CancellationToken.None);
 
@@ -58,23 +58,19 @@ public class DeleteClientTestContext
         return new DeleteClientCommand(ClientId);
     }
 
-    public DeleteClientTestContext WithClientExisting()
-    {
-        RepositoryMock
-            .Setup(r => r.GetByIdAsync(ClientId))
-            .ReturnsAsync(new ClientModel(
+    public DeleteClientTestContext WithClient(bool exists)
+    {  
+        var client = exists
+            ? new ClientModel(
                 ClientId, "VegaIT", "Bulevar Oslobodjenja 1", "Novi Sad",
-                "21000", Country.Serbia));
+                "21000", Country.Serbia)
+            : null;
 
-        return this;
-    }
-
-    public DeleteClientTestContext WithClientNotFound()
-    {
         RepositoryMock
             .Setup(r => r.GetByIdAsync(ClientId))
-            .ReturnsAsync((ClientModel?)null);
-
+            .ReturnsAsync(client);
+       
         return this;
     }
+
 }

@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using Castle.Core.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Timesheet.Domain.Entities;
 using TimeSheet.Application.Auth;
@@ -25,8 +27,8 @@ public class ChangePasswordTest
     [Test]
     public async Task ChangePassword_Valid()
     {
-        context.WithMemberExisting()
-               .WithCurrentPasswordCorrect();
+        context.WithMember(exists: true)
+               .WithCurrentPassword(isCorrect: true);
 
         await context.Service.ChangePasswordAsync(context.userId, context.CreateRequest());
 
@@ -37,7 +39,7 @@ public class ChangePasswordTest
     [Test]
     public void ChangePassword_MemberNotFound()
     {
-        context.WithMemberNotFound();
+        context.WithMember(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Service.ChangePasswordAsync(context.userId, context.CreateRequest()));
@@ -48,8 +50,8 @@ public class ChangePasswordTest
     [Test]
     public void ChangePassword_WrongCurrentPassword()
     {
-        context.WithMemberExisting()
-               .WithCurrentPasswordWrong();
+        context.WithMember(exists: true)
+               .WithCurrentPassword(isCorrect: false);
 
         Assert.ThrowsAsync<BadRequestException>(() =>
             context.Service.ChangePasswordAsync(context.userId, context.CreateRequest()));
@@ -60,8 +62,8 @@ public class ChangePasswordTest
     [Test]
     public void ChangePassword_Same()
     {
-        context.WithMemberExisting()
-               .WithCurrentPasswordCorrect();
+        context.WithMember(exists: true)
+               .WithCurrentPassword(isCorrect: true);
 
         var request = new ChangePasswordRequest
         {
@@ -102,7 +104,8 @@ public class ChangePasswordTestContext
             PasswordHasherMock.Object,
             TeamMemberRepositoryMock.Object,
             new LoginValidator(),
-            new ChangePasswordValidator());
+            new ChangePasswordValidator(),
+            NullLogger<AuthService>.Instance);
     }
 
     public ChangePasswordRequest CreateRequest()
@@ -114,36 +117,26 @@ public class ChangePasswordTestContext
         };
     }
 
-    public ChangePasswordTestContext WithMemberExisting()
-    {
+    public ChangePasswordTestContext WithMember(bool exists)
+    {   
+        var member = exists
+            ? new TeamMemberModel(userId, "Aleksa", "aleksa", "aleksa.pele03@gmail.com", CurrentHash, 40, Role.Admin, MemberStatus.Active)
+            : null;
+
         TeamMemberRepositoryMock
             .Setup(r => r.GetByIdAsync(userId))
-            .ReturnsAsync(new TeamMemberModel(userId, "Aleksa", "aleksa", "aleksa.pele03@gmail.com", CurrentHash, 40, Role.Admin, MemberStatus.Active));
-        return this;
-    }
-    public ChangePasswordTestContext WithMemberNotFound()
-    {
-        TeamMemberRepositoryMock
-            .Setup(r => r.GetByIdAsync(userId))
-            .ReturnsAsync((TeamMemberModel?)null);
+            .ReturnsAsync(member);
         return this;
     }
 
-    public ChangePasswordTestContext WithCurrentPasswordCorrect()
+    public ChangePasswordTestContext WithCurrentPassword(bool isCorrect)
     {
         PasswordHasherMock
             .Setup(h => h.Verify(CurrentPassword, CurrentHash))
-            .Returns(true);
+            .Returns(isCorrect);
         return this;
     }
 
-    public ChangePasswordTestContext WithCurrentPasswordWrong()
-    {
-        PasswordHasherMock
-            .Setup(h => h.Verify(CurrentPassword, CurrentHash))
-            .Returns(false);
-        return this;
-    }
 
     public void VerifyPasswordNotUpdated()
     {

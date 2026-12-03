@@ -1,3 +1,4 @@
+using Microsoft.VisualBasic;
 using Moq;
 using Timesheet.Domain.Entities;
 using TimeSheet.Application.Common.Exceptions;
@@ -21,7 +22,7 @@ public class UpdateTeamMemberHandlerTests
     [Test]
     public void Handle_MemberNotFound_ThrowsNotFoundException()
     {
-        context.WithMemberNotFound();
+        context.WithMember(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(
@@ -35,8 +36,8 @@ public class UpdateTeamMemberHandlerTests
     public void Handle_NewEmailTakenByAnotherMember_ThrowsConflictException()
     {
         context
-            .WithMemberExisting()
-            .WithEmailTaken(UpdateTeamMemberTestContext.NewEmail);
+            .WithMember(exists: true)
+            .WithEmail(UpdateTeamMemberTestContext.NewEmail, exists: true);
 
         Assert.ThrowsAsync<ConflictException>(() =>
             context.Handler.Handle(
@@ -49,7 +50,7 @@ public class UpdateTeamMemberHandlerTests
     [Test]
     public async Task Handle_SameEmail_DoesNotCheckForDuplicate()
     {
-        context.WithMemberExisting();
+        context.WithMember(exists: true);
 
         await context.Handler.Handle(
             context.CreateCommand(UpdateTeamMemberTestContext.ExistingEmail),
@@ -63,8 +64,8 @@ public class UpdateTeamMemberHandlerTests
     public async Task Handle_ValidCommand_UpdatesMemberWithNewValues()
     {
         context
-            .WithMemberExisting()
-            .WithEmailAvailable(UpdateTeamMemberTestContext.NewEmail);
+            .WithMember(exists: true)
+            .WithEmail(UpdateTeamMemberTestContext.NewEmail, exists: false);
 
         await context.Handler.Handle(
             context.CreateCommand(UpdateTeamMemberTestContext.NewEmail),
@@ -112,41 +113,28 @@ public class UpdateTeamMemberTestContext
         });
     }
 
-    public UpdateTeamMemberTestContext WithMemberExisting()
+    public UpdateTeamMemberTestContext WithMember(bool exists)
     {
-        RepositoryMock
-            .Setup(r => r.GetByIdAsync(MemberId))
-            .ReturnsAsync(new TeamMemberModel(
+        var member = exists
+            ? new TeamMemberModel(
                 MemberId, "Aleksa", "aleksa123", ExistingEmail,
-                PasswordHash, 40, Role.User, MemberStatus.Active));
-
-        return this;
-    }
-
-    public UpdateTeamMemberTestContext WithMemberNotFound()
-    {
+                PasswordHash, 40, Role.User, MemberStatus.Active)
+            : null;
+        
         RepositoryMock
             .Setup(r => r.GetByIdAsync(MemberId))
-            .ReturnsAsync((TeamMemberModel?)null);
+            .ReturnsAsync(member);
 
         return this;
     }
 
-    public UpdateTeamMemberTestContext WithEmailTaken(string email)
+    public UpdateTeamMemberTestContext WithEmail(string email, bool exists)
     {
         RepositoryMock
             .Setup(r => r.ExistsByEmailAsync(email))
-            .ReturnsAsync(true);
+            .ReturnsAsync(exists);
 
         return this;
     }
 
-    public UpdateTeamMemberTestContext WithEmailAvailable(string email)
-    {
-        RepositoryMock
-            .Setup(r => r.ExistsByEmailAsync(email))
-            .ReturnsAsync(false);
-
-        return this;
-    }
 }

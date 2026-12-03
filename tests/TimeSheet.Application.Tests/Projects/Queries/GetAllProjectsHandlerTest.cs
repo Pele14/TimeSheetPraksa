@@ -21,8 +21,8 @@ public class GetAllProjectsHandlerTests
     [Test]
     public async Task Handle_ProjectsExist()
     {
-        context.WithProjects()
-               .WithClients();
+        context.WithProjects(exists: true)
+               .WithClients(exists: true);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -36,8 +36,8 @@ public class GetAllProjectsHandlerTests
     [Test]
     public async Task Handle_NoProjects()
     {
-        context.WithNoProjects()
-              .WithClients();
+        context.WithProjects(exists: false)
+               .WithClients(exists: true);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -47,8 +47,8 @@ public class GetAllProjectsHandlerTests
     [Test]
     public async Task Handle_NoClient()
     {
-        context.WithProjects()
-              .WithNoClients();
+        context.WithProjects(exists: true)
+               .WithClients(exists: false);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -56,11 +56,12 @@ public class GetAllProjectsHandlerTests
 
         Assert.That(result.Projects.All(p => p.ClientName == string.Empty), Is.True);
     }
+   
     [Test]
     public async Task Handle_IncludeInactive()
     {
-        context.WithProjects()
-                .WithClients();
+        context.WithProjects(exists: true)
+               .WithClients(exists: true);
 
         await context.Handler.Handle(context.CreateQuery(includeInactive: true), CancellationToken.None);
 
@@ -88,55 +89,45 @@ public class GetAllProjectTestContext
         return new GetProjectsQuery(new GetProjectsRequest());
     }
 
-    public GetAllProjectTestContext WithProjects()
+    public GetAllProjectTestContext WithProjects(bool exists)
     {
-        ProjectRepositoryMock
-            .Setup(r => r.GetAllAsync(It.IsAny<bool>()))
-            .ReturnsAsync(new List<ProjectModel>
+        var projects = exists
+            ? new List<ProjectModel>
             {
                 new(Guid.NewGuid(), "VegaIT", "description 1", ProjectStatus.Active, id1, Guid.NewGuid()),
                 new(Guid.NewGuid(), "Continental", "description 2", ProjectStatus.Active, id2, Guid.NewGuid())
 
-            });
+            }
+            :new List<ProjectModel>();
 
-        return this;
-    }
-
-    public GetAllProjectTestContext WithNoProjects()
-    {
         ProjectRepositoryMock
-            .Setup(r => r.GetAllAsync(It.IsAny<bool>()))
-            .ReturnsAsync(new List<ProjectModel>());
+            .Setup(r => r.GetAllAsync(It.IsAny<bool>(), It.IsAny<Guid?>(), It.IsAny<Guid?>()))
+            .ReturnsAsync(projects);
 
         return this;
     }
-    public GetProjectsQuery CreateQuery(bool includeInactive)
+
+    public GetProjectsQuery CreateQuery(bool includeInactive = false)
     {
         return new GetProjectsQuery(new GetProjectsRequest { IncludeInactive = includeInactive });
     }
 
-    public GetAllProjectTestContext WithClients()
-    {
-        ClientRepositoryMock
-            .Setup(r => r.GetAllAsync())
-            .ReturnsAsync(new List<ClientModel>
+    public GetAllProjectTestContext WithClients(bool exists)
+    {   
+        var clients = exists
+            ? new List<ClientModel>
             {
                new(id1, "Aleksa", "Bulevar 1", "Novi Sad", "21000", Country.Serbia),
                new(id2, "Marko", "Svetozara Corovica 11", "Novi Sad", "21000", Country.Austria)
 
 
-            });
-
-        return this;
-    }
-
-    public GetAllProjectTestContext WithNoClients()
-    {
+            }
+            : new List<ClientModel>();
+        
         ClientRepositoryMock
             .Setup(r => r.GetAllAsync())
-            .ReturnsAsync(new List<ClientModel>());
+            .ReturnsAsync(clients);
 
         return this;
     }
-
 }

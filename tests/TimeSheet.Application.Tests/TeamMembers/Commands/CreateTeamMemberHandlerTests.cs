@@ -27,7 +27,7 @@ public class CreateTeamMemberHandlerTests
     [Test]
     public void Handle_EmailAlreadyExists_ThrowsConflictException()
     {
-        context.WithEmailTaken();
+        context.WithEmail(exists: true);
 
         Assert.ThrowsAsync<ConflictException>(() =>
             context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
@@ -38,7 +38,7 @@ public class CreateTeamMemberHandlerTests
     [Test]
     public async Task Handle_ValidCommand_AddsMemberAndReturnsDto()
     {
-        context.WithEmailAvailable();
+        context.WithEmail(exists: false);
 
         var result = await context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None);
 
@@ -50,7 +50,7 @@ public class CreateTeamMemberHandlerTests
     [Test]
     public async Task Handle_ValidCommand_StoresHashedPassword()
     {
-        context.WithEmailAvailable();
+        context.WithEmail(exists: false);
 
         await context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None);
 
@@ -92,20 +92,11 @@ public class CreateTeamMemberTestContext
         });
     }
 
-    public CreateTeamMemberTestContext WithEmailTaken()
+    public CreateTeamMemberTestContext WithEmail(bool exists)
     {
         RepositoryMock
             .Setup(r => r.ExistsByEmailAsync(Email))
-            .ReturnsAsync(true);
-
-        return this;
-    }
-
-    public CreateTeamMemberTestContext WithEmailAvailable()
-    {
-        RepositoryMock
-            .Setup(r => r.ExistsByEmailAsync(Email))
-            .ReturnsAsync(false);
+            .ReturnsAsync(exists);
 
         return this;
     }

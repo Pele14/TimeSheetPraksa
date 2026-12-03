@@ -29,10 +29,10 @@ public class CreateTimeEntryHandlerTests
     [Test]
     public async Task Handle_ValidCommand()
     {
-        context.WithProjectExisting()
-               .WithCategoryExisting()
-               .WithClientExisting()
-               .WithMemberExisting();
+        context.WithProject(exists: true)
+               .WithCategory(exists: true)
+               .WithClient(exists: true)
+               .WithMember(exists: true);
 
         var result = await context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None);
 
@@ -51,10 +51,10 @@ public class CreateTimeEntryHandlerTests
     [Test]
     public async Task Handle_ProjectNotFound()
     {
-        context.WithClientExisting()
-               .WithCategoryExisting()
-               .WithProjectNotFound()
-               .WithMemberExisting();
+        context.WithClient(exists: true)
+               .WithCategory(exists: true)
+               .WithProject(exists: false)
+               .WithMember(exists: true);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
@@ -65,10 +65,10 @@ public class CreateTimeEntryHandlerTests
     [Test]
     public async Task Handle_MemberNotFound()
     {
-        context.WithProjectExisting()
-               .WithCategoryExisting()
-               .WithClientExisting()
-               .WithMemberNotFound();
+        context.WithProject(exists: true)
+               .WithCategory(exists: true)
+               .WithClient(exists: true)
+               .WithMember(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
@@ -79,10 +79,10 @@ public class CreateTimeEntryHandlerTests
     [Test]
     public async Task Handle_CategoryNotFound()
     {
-        context.WithProjectExisting()
-               .WithCategoryNotFound()
-               .WithClientExisting()
-               .WithMemberExisting();
+        context.WithProject(exists: true)
+               .WithCategory(exists: false)
+               .WithClient(exists: true)
+               .WithMember(exists: true);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
@@ -93,10 +93,10 @@ public class CreateTimeEntryHandlerTests
     [Test]
     public async Task Handle_InvalidHours()
     {
-        context.WithProjectExisting()
-               .WithCategoryExisting()
-               .WithClientExisting()
-               .WithMemberExisting();
+        context.WithProject(exists: true)
+               .WithCategory(exists: true)
+               .WithClient(exists: true)
+               .WithMember(exists: true);
 
         Assert.ThrowsAsync<DomainException>(() =>
             context.Handler.Handle(context.CreateCommandWithHours(30), CancellationToken.None));
@@ -154,72 +154,60 @@ public class CreateTimeEntryTestContext
     }
 
 
-    public CreateTimeEntryTestContext WithClientExisting()
+    public CreateTimeEntryTestContext WithClient(bool exists)
     {
+        var client = exists
+            ? new ClientModel(clinetId, ClientName,
+             "Bulevar", "Novi Sad", "21000", Country.Serbia)
+            : null;
+
         ClientRepositoryMock
             .Setup(r => r.GetByIdAsync(clinetId))
-            .ReturnsAsync(new ClientModel(clinetId, ClientName,
-             "Bulevar", "Novi Sad", "21000", Country.Serbia));
+            .ReturnsAsync(client);
         return this;
     }
 
-    public CreateTimeEntryTestContext WithClientNotFound()
+    public CreateTimeEntryTestContext WithMember(bool exists)
     {
-        ClientRepositoryMock
-            .Setup(r => r.GetByIdAsync(clinetId))
-            .ReturnsAsync((ClientModel?)null);
-        return this;
-    }
-
-    public CreateTimeEntryTestContext WithMemberExisting()
-    {
-        TeamMemberRepositoryMock
-            .Setup(r => r.GetByIdAsync(memberId))
-            .ReturnsAsync(new TeamMemberModel(memberId, "Aleksa",
+        var member = exists
+            ? new TeamMemberModel(memberId, "Aleksa",
              "aleksa123", "aleksa.pele03@gmail.com",
-             "hashed", 40, Role.Admin, MemberStatus.Active));
-        return this;
-    }
-
-    public CreateTimeEntryTestContext WithMemberNotFound()
-    {
+             "hashed", 40, Role.Admin, MemberStatus.Active)
+            : null;
+        
         TeamMemberRepositoryMock
             .Setup(r => r.GetByIdAsync(memberId))
-            .ReturnsAsync((TeamMemberModel?)null);
+            .ReturnsAsync(member);
+        
         return this;
     }
 
-    public CreateTimeEntryTestContext WithProjectExisting()
+    public CreateTimeEntryTestContext WithProject(bool exists)
     {
+        var project = exists
+            ? new ProjectModel(projectId, ProjectName, "Descripion", ProjectStatus.Active, clinetId, memberId)
+            : null;
+        
         ProjectRepositoryMock
             .Setup(r => r.GetByIdAsync(projectId, false))
-            .ReturnsAsync(new ProjectModel(projectId, ProjectName, "Descripion", ProjectStatus.Active, clinetId, memberId));
-        return this;
-    }
-    public CreateTimeEntryTestContext WithProjectNotFound()
-    {
-        ProjectRepositoryMock
-            .Setup(r => r.GetByIdAsync(projectId, false))
-            .ReturnsAsync((ProjectModel?)null);
+            .ReturnsAsync(project);
+        
         return this;
     }
 
 
-    public CreateTimeEntryTestContext WithCategoryExisting()
+    public CreateTimeEntryTestContext WithCategory(bool exists)
     {
+        var category = exists 
+            ? new CategoryModel(categoryId, CategoryName)
+            : null;
+
         CategoryRepositoryMock
             .Setup(r => r.GetByIdAsync(categoryId))
-            .ReturnsAsync(new CategoryModel(categoryId, CategoryName));
+            .ReturnsAsync(category);
+        
         return this;
     }
-    public CreateTimeEntryTestContext WithCategoryNotFound()
-    {
-        CategoryRepositoryMock
-            .Setup(r => r.GetByIdAsync(categoryId))
-            .ReturnsAsync((CategoryModel?)null);
-        return this;
-    }
-
 
     public void VerifyTimeEntryNotAdded()
     {

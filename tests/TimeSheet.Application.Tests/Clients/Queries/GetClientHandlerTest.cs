@@ -21,7 +21,7 @@ public class GetClientHandlerTests
     [Test]
     public void Handle_ClientNotFound_ThrowsNotFoundException()
     {
-        context.WithClientNotFound();
+        context.WithClient(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateQuery(), CancellationToken.None));
@@ -30,7 +30,7 @@ public class GetClientHandlerTests
     [Test]
     public async Task Handle_ClientFound()
     {
-        context.WithClientExisting();
+        context.WithClient(exists: true);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -66,21 +66,13 @@ public class GetClientTestContext
         return new GetClientByIdQuery(ClientId);
     }
 
-    public GetClientTestContext WithClientExisting()
+    public GetClientTestContext WithClient(bool exists)
     {
         RepositoryMock
             .Setup(r => r.GetByIdAsync(ClientId))
-            .ReturnsAsync(Client);
+            .ReturnsAsync(exists ? Client : null);
 
         return this;
     }
 
-    public GetClientTestContext WithClientNotFound()
-    {
-        RepositoryMock
-            .Setup(r => r.GetByIdAsync(ClientId))
-            .ReturnsAsync((ClientModel?)null);
-
-        return this;
-    }
 }

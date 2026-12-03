@@ -20,7 +20,7 @@ public class GetAllClientsHandlerTests
     [Test]
     public async Task Handle_ClientsExist()
     {
-        context.WithClients();
+        context.WithClients(exist: true);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -34,7 +34,7 @@ public class GetAllClientsHandlerTests
     [Test]
     public async Task Handle_NoClients()
     {
-        context.WithNoClients();
+        context.WithClients(exist: false);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -64,20 +64,11 @@ public class GetAllClientTestContext
         return new GetClientsQuery();
     }
 
-    public GetAllClientTestContext WithClients()
+    public GetAllClientTestContext WithClients(bool exist)
     {
         RepositoryMock
             .Setup(r => r.GetAllAsync())
-            .ReturnsAsync(Clients);
-
-        return this;
-    }
-
-    public GetAllClientTestContext WithNoClients()
-    {
-        RepositoryMock
-            .Setup(r => r.GetAllAsync())
-            .ReturnsAsync(new List<ClientModel>());
+            .ReturnsAsync(exist ? Clients : new List<ClientModel>());
 
         return this;
     }

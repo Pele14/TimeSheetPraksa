@@ -21,7 +21,7 @@ public class GetProjectHandlerTests
     [Test]
     public void Handle_ProjectNotFound_ThrowsNotFoundException()
     {
-        context.WithProjectNotFound();
+        context.WithProject(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateQuery(), CancellationToken.None));
@@ -30,8 +30,8 @@ public class GetProjectHandlerTests
     [Test]
     public async Task Handle_ProjectFound()
     {
-        context.WithProjectExisting()
-               .WithClientExisting();
+        context.WithProject(exists: true)
+               .WithClient(exists: true);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -49,8 +49,8 @@ public class GetProjectHandlerTests
     public async Task Handle_MissingClient()
     {
         context
-            .WithProjectExisting()
-            .WithClientNotFound();
+            .WithProject(exists: true)
+            .WithClient(exists: false);
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
         Assert.That(result.ClientName, Is.Empty);
 
@@ -82,40 +82,26 @@ public class GetProjectTestContext
         return new GetProjectByIdQuery(ProjectId);
     }
 
-    public GetProjectTestContext WithProjectExisting()
+    public GetProjectTestContext WithProject(bool exists)
     {
         ProjectRepositoryMock
             .Setup(r => r.GetByIdAsync(ProjectId, true))
-            .ReturnsAsync(Project);
+            .ReturnsAsync(exists ? Project : null);
 
         return this;
     }
 
-    public GetProjectTestContext WithProjectNotFound()
+    public GetProjectTestContext WithClient(bool exists)
     {
-        ProjectRepositoryMock
-            .Setup(r => r.GetByIdAsync(ProjectId, true))
-            .ReturnsAsync((ProjectModel?)null);
-
-        return this;
-    }
-
-    public GetProjectTestContext WithClientExisting()
-    {
-        ClientRepositoryMock
-            .Setup(r => r.GetByIdAsync(ClientId))
-            .ReturnsAsync(new ClientModel(
+        var client = exists
+            ? new ClientModel(
                 ClientId, ClientName, "Bulevar 10", "Novi Sad", "21000", Country.Serbia
-            ));
-
-        return this;
-    }
-
-    public GetProjectTestContext WithClientNotFound()
-    {
+            )
+            : null;
+       
         ClientRepositoryMock
             .Setup(r => r.GetByIdAsync(ClientId))
-            .ReturnsAsync((ClientModel?)null);
+            .ReturnsAsync(client);
 
         return this;
     }

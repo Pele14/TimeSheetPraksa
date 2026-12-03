@@ -29,7 +29,8 @@ public class DeleteTimeEntryHandlerTests
     [Test]
     public async Task Handle_ValidCommand()
     {
-        context.WithTimeEntryExisting();
+        context.WithTimeEntry(exists: true);
+
         await context.Handler.Handle(context.DeleteValidCommand(), CancellationToken.None);
 
         context.TimeEntryRepositoryMock.Verify(r => r.DeleteAsync(context.timeEntryId), Times.Once);
@@ -39,7 +40,7 @@ public class DeleteTimeEntryHandlerTests
     [Test]
     public void Handle_NotOwner()
     {
-        context.WithTimeEntryExisting()
+        context.WithTimeEntry(exists: true)
                .WithDifferentUser();
 
         Assert.ThrowsAsync<ForbiddenException>(() =>
@@ -51,7 +52,7 @@ public class DeleteTimeEntryHandlerTests
     [Test]
     public async Task Handle_TimeEntryNotFound()
     {
-        context.WithTimeEntryNotFound();
+        context.WithTimeEntry(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.DeleteValidCommand(), CancellationToken.None)
@@ -81,15 +82,19 @@ public class DeleteTimeEntryTestContext
     }
 
 
-    public DeleteTimeEntryTestContext WithTimeEntryExisting()
+    public DeleteTimeEntryTestContext WithTimeEntry(bool exists)
     {
-        TimeEntryRepositoryMock
-            .Setup(r => r.GetByIdAsync(timeEntryId))
-            .ReturnsAsync(new TimeEntryModel(timeEntryId, new DateOnly(2026, 11, 25),
+        var timeEntry = exists
+            ? new TimeEntryModel(timeEntryId, new DateOnly(2026, 11, 25),
              7.5, 0.5, "Opis",
              project: Guid.NewGuid(),
              category: Guid.NewGuid(),
-             teammember: memberId));
+             teammember: memberId)
+            : null;
+
+        TimeEntryRepositoryMock
+            .Setup(r => r.GetByIdAsync(timeEntryId))
+            .ReturnsAsync(timeEntry);
 
         return this;
     }
@@ -102,13 +107,6 @@ public class DeleteTimeEntryTestContext
         return this;
     }
 
-    public DeleteTimeEntryTestContext WithTimeEntryNotFound()
-    {
-        TimeEntryRepositoryMock
-            .Setup(r => r.GetByIdAsync(timeEntryId))
-            .ReturnsAsync((TimeEntryModel?)null);
-        return this;
-    }
 
     public void VerifyTimeEntryNotDeleted()
     {

@@ -22,7 +22,7 @@ public class UpdateClientHandlerTests
     [Test]
     public void Handle_ClientNotFound_ThrowsNotFoundException()
     {
-        context.WithClientNotFound();
+        context.WithClient(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(
@@ -36,8 +36,8 @@ public class UpdateClientHandlerTests
     public void Handle_NewNameTakenByAnotherClient_ThrowsConflictException()
     {
         context
-            .WithClientExisting()
-            .WithNameTaken(UpdateClientTestContext.NewName);
+            .WithClient(exists : true)
+            .WithName(UpdateClientTestContext.NewName, exists: true);
 
         Assert.ThrowsAsync<ConflictException>(() =>
             context.Handler.Handle(
@@ -50,7 +50,7 @@ public class UpdateClientHandlerTests
     [Test]
     public async Task Handle_SameName_DoesNotCheckForDuplicate()
     {
-        context.WithClientExisting();
+        context.WithClient(exists: true);
 
         await context.Handler.Handle(
             context.CreateCommand("VEGAIT"),
@@ -64,8 +64,8 @@ public class UpdateClientHandlerTests
     public async Task Handle_ValidCommand_UpdatesClientWithNewValues()
     {
         context
-            .WithClientExisting()
-            .WithNameAvailable(UpdateClientTestContext.NewName);
+            .WithClient(exists: true)
+            .WithName(UpdateClientTestContext.NewName, exists: false);
 
         await context.Handler.Handle(
             context.CreateCommand(UpdateClientTestContext.NewName),
@@ -109,40 +109,28 @@ public class UpdateClientTestContext
         });
     }
 
-    public UpdateClientTestContext WithClientExisting()
-    {
+     public UpdateClientTestContext WithClient(bool exists)
+    {  
+        var client = exists
+            ? new ClientModel(
+                ClientId, "VegaIT", "Bulevar Oslobodjenja 1", "Novi Sad",
+                "21000", Country.Serbia)
+            : null;
+
         RepositoryMock
             .Setup(r => r.GetByIdAsync(ClientId))
-            .ReturnsAsync(new ClientModel(
-                ClientId, ExistingName, "Bulevar Oslobodjenja 1", "Novi Sad", "21000", Country.Serbia));
-
+            .ReturnsAsync(client);
+       
         return this;
     }
 
-    public UpdateClientTestContext WithClientNotFound()
-    {
-        RepositoryMock
-            .Setup(r => r.GetByIdAsync(ClientId))
-            .ReturnsAsync((ClientModel?)null);
-
-        return this;
-    }
-
-    public UpdateClientTestContext WithNameTaken(string name)
+    public UpdateClientTestContext WithName(string name, bool exists)
     {
         RepositoryMock
             .Setup(r => r.ExistsByNameAsync(name))
-            .ReturnsAsync(true);
+            .ReturnsAsync(exists);
 
         return this;
     }
 
-    public UpdateClientTestContext WithNameAvailable(string name)
-    {
-        RepositoryMock
-            .Setup(r => r.ExistsByNameAsync(name))
-            .ReturnsAsync(false);
-
-        return this;
-    }
 }

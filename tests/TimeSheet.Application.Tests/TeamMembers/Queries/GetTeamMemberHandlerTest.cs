@@ -20,7 +20,7 @@ public class GetTeamMemberHandlerTests
     [Test]
     public void Handle_MemberNotFound_ThrowsNotFoundException()
     {
-        context.WithMemberNotFound();
+        context.WithMember(exists: false);
 
         Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.CreateQuery(), CancellationToken.None));
@@ -29,7 +29,7 @@ public class GetTeamMemberHandlerTests
     [Test]
     public async Task Handle_MemberFound()
     {
-        context.WithMemberExisting();
+        context.WithMember(exists: true);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -66,20 +66,11 @@ public class GetTeamMemberTestContext
         return new GetTeamMemberByIdQuery(MemberId);
     }
 
-    public GetTeamMemberTestContext WithMemberExisting()
+    public GetTeamMemberTestContext WithMember(bool exists)
     {
         RepositoryMock
             .Setup(r => r.GetByIdAsync(MemberId))
-            .ReturnsAsync(Member);
-
-        return this;
-    }
-
-    public GetTeamMemberTestContext WithMemberNotFound()
-    {
-        RepositoryMock
-            .Setup(r => r.GetByIdAsync(MemberId))
-            .ReturnsAsync((TeamMemberModel?)null);
+            .ReturnsAsync(exists ? Member : null);
 
         return this;
     }

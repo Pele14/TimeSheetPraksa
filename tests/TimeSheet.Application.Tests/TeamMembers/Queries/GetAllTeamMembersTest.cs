@@ -19,7 +19,7 @@ public class GetAllTeamMemberHandlerTests
     [Test]
     public async Task Handle_MembersExist()
     {
-        context.WithMembers();
+        context.WithMembers(exists: true);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -33,7 +33,7 @@ public class GetAllTeamMemberHandlerTests
     [Test]
     public async Task Handle_NoMembers()
     {
-        context.WithNoMembers();
+        context.WithMembers(exists: false);
 
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
@@ -63,20 +63,11 @@ public class GetAllTeamMemberTestContext
         return new GetTeamMembersQuery();
     }
 
-    public GetAllTeamMemberTestContext WithMembers()
+    public GetAllTeamMemberTestContext WithMembers(bool exists)
     {
         RepositoryMock
             .Setup(r => r.GetAllAsync())
-            .ReturnsAsync(Members);
-
-        return this;
-    }
-
-    public GetAllTeamMemberTestContext WithNoMembers()
-    {
-        RepositoryMock
-            .Setup(r => r.GetAllAsync())
-            .ReturnsAsync(new List<TeamMemberModel>());
+            .ReturnsAsync(exists ? Members : new List<TeamMemberModel>());
 
         return this;
     }

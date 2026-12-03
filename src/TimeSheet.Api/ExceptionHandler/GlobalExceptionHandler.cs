@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using TimeSheet.Application.Common.Exceptions;
+using TimeSheet.Domain.Exceptions;
 
 public class GlobalExceptionHandler : IExceptionHandler
 {
@@ -44,11 +45,13 @@ public class GlobalExceptionHandler : IExceptionHandler
             UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             ArgumentException => (StatusCodes.Status400BadRequest, "Bad request"),
             BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),
+            DomainException => (StatusCodes.Status400BadRequest, "Bad request"),
             _ => (StatusCodes.Status500InternalServerError, "Server error")
         };
 
         if (statusCode == StatusCodes.Status500InternalServerError)
-            _logger.LogError(exception, "Unexpected error");
+            _logger.LogError(exception,
+                "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
 
         httpContext.Response.StatusCode = statusCode;
 
