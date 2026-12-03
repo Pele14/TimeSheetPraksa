@@ -68,13 +68,13 @@ public class TimeEntryRepository : ITimeEntryRepository
             WHERE Id = {id} AND IsDeleted = 0
         """);
 
-        if(rows == 0)
+        if (rows == 0)
             throw new KeyNotFoundException("Id doesnt exist");
     }
 
     public async Task<List<TimeEntryModel>> GetByMemberAndDateRangeAsync(Guid teammemberId, DateOnly from, DateOnly to)
     {
-        var entities=await _context.TimeEntries
+        var entities = await _context.TimeEntries
             .FromSql($"""
                 SELECT * FROM TimeEntries
                 WHERE TeamMemberId = {teammemberId}
@@ -86,7 +86,7 @@ public class TimeEntryRepository : ITimeEntryRepository
             .IgnoreQueryFilters()
             .AsNoTracking()
             .ToListAsync();
-        
-        return entities.Select(te=> te.MapToDomain()).ToList();
+
+        return entities.Select(te => te.MapToDomain()).ToList();
     }
 }

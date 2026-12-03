@@ -26,7 +26,7 @@ public class ClientRepository : IClientRepository
                 .IgnoreQueryFilters()
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
-       
+
         return entity?.MapToDomain();
     }
 
@@ -74,8 +74,8 @@ public class ClientRepository : IClientRepository
             WHERE Id = {e.Id} AND IsDeleted = 0
         """);
 
-        if(rows == 0)
-           throw new KeyNotFoundException($"Client {client.Id} doesnt exist.");
+        if (rows == 0)
+            throw new KeyNotFoundException($"Client {client.Id} doesnt exist.");
     }
 
     public async Task DeleteAsync(Guid id)
@@ -91,7 +91,7 @@ public class ClientRepository : IClientRepository
             WHERE Id = {id} AND IsDeleted = 0
         """);
 
-        if(rows == 0)
+        if (rows == 0)
             throw new KeyNotFoundException("Id doesnt exist");
 
         await _context.Database.ExecuteSqlAsync($"""

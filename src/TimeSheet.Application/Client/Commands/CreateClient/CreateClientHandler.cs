@@ -15,7 +15,7 @@ namespace TimeSheet.Application.Client.Commands.CreateClient;
 public class CreateClientHandler : IRequestHandler<CreateClientCommand, ClientResponse>
 {
     private readonly IClientRepository ClientRepository;
-  
+
 
     public CreateClientHandler(IClientRepository clientRepository)
     {

@@ -28,8 +28,8 @@ public class GetDayTimeEntriesHandlerTests
                     context.CreateEntry(hours: 4, overtime: null),
                     context.CreateEntry(hours: 3, overtime: 0.5))
                .WithLookups();
-        
-        var result=await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
+
+        var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
         Assert.That(result.Date, Is.EqualTo(GetDayTimeEntriesTestContext.Date));
         Assert.That(result.TotalHours, Is.EqualTo(7.5));
@@ -43,9 +43,9 @@ public class GetDayTimeEntriesHandlerTests
     {
         context.WithEntries()
                 .WithLookups();
-        
-        var result=await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
-        
+
+        var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
+
         Assert.That(result.TotalHours, Is.EqualTo(0));
         Assert.That(result.TimeEntries, Is.Empty);
     }
@@ -56,9 +56,9 @@ public class GetDayTimeEntriesHandlerTests
         context.WithEntries()
                .WithLookups();
 
-        var result=await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
+        var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
-        context.TimeEntryRepositoryMock.Verify(r=> r.GetByMemberAndDateRangeAsync(
+        context.TimeEntryRepositoryMock.Verify(r => r.GetByMemberAndDateRangeAsync(
             context.memberId,
             GetDayTimeEntriesTestContext.Date,
             GetDayTimeEntriesTestContext.Date), Times.Once);
@@ -68,26 +68,26 @@ public class GetDayTimeEntriesHandlerTests
 }
 
 public class GetDayTimeEntriesTestContext
-{  
-    public const string ProjectName="Project";
-    public const string ClientName="Aleksa";
-    public const string CategoryName="Backend Dev";
-    public static readonly DateOnly Date=new(2026, 11, 25);
-    public Guid categoryId{get; }=Guid.NewGuid();
-    public Guid projectId{get; }=Guid.NewGuid();
-    public Guid clientId{get; }=Guid.NewGuid();
-    public Guid memberId{get; }=Guid.NewGuid();
+{
+    public const string ProjectName = "Project";
+    public const string ClientName = "Aleksa";
+    public const string CategoryName = "Backend Dev";
+    public static readonly DateOnly Date = new(2026, 11, 25);
+    public Guid categoryId { get; } = Guid.NewGuid();
+    public Guid projectId { get; } = Guid.NewGuid();
+    public Guid clientId { get; } = Guid.NewGuid();
+    public Guid memberId { get; } = Guid.NewGuid();
 
     public Mock<ITimeEntryRepository> TimeEntryRepositoryMock { get; } = new();
     public Mock<IClientRepository> ClientRepositoryMock { get; } = new();
     public Mock<ICategoryRepository> CategoryRepositoryMock { get; } = new();
     public Mock<IProjectRepository> ProjectRepositoryMock { get; } = new();
-    public Mock<ICurrentUserService> CurrentUserServiceMock{get; }= new();
+    public Mock<ICurrentUserService> CurrentUserServiceMock { get; } = new();
     public GetDayTimeEntriesHandler Handler { get; }
 
     public GetDayTimeEntriesTestContext()
-    {   
-        CurrentUserServiceMock.Setup(s=> s.UserId).Returns(memberId);
+    {
+        CurrentUserServiceMock.Setup(s => s.UserId).Returns(memberId);
         Handler = new GetDayTimeEntriesHandler(TimeEntryRepositoryMock.Object, ProjectRepositoryMock.Object, ClientRepositoryMock.Object, CategoryRepositoryMock.Object, CurrentUserServiceMock.Object);
 
     }
@@ -107,31 +107,31 @@ public class GetDayTimeEntriesTestContext
     public GetDayTimeEntriesTestContext WithEntries(params TimeEntryModel[] entries)
     {
         TimeEntryRepositoryMock
-            .Setup(r=>r.GetByMemberAndDateRangeAsync(memberId, Date, Date))
+            .Setup(r => r.GetByMemberAndDateRangeAsync(memberId, Date, Date))
             .ReturnsAsync(entries.ToList());
         return this;
     }
     public GetDayTimeEntriesTestContext WithLookups()
     {
         ProjectRepositoryMock
-            .Setup(r=> r.GetAllAsync(true))
+            .Setup(r => r.GetAllAsync(true))
             .ReturnsAsync(new List<ProjectModel>
             {
                 new(projectId, ProjectName, "Description", ProjectStatus.Active, clientId, memberId)
             });
         ClientRepositoryMock
-            .Setup(r=> r.GetAllAsync())
+            .Setup(r => r.GetAllAsync())
             .ReturnsAsync(new List<ClientModel>
             {
                 new(clientId, ClientName, "Bulevar", "Novi Sad", "21000", Country.Serbia)
             });
         CategoryRepositoryMock
-            .Setup(r=> r.GetAllAsync())
+            .Setup(r => r.GetAllAsync())
             .ReturnsAsync(new List<CategoryModel>
             {
                 new(categoryId, CategoryName)
             });
-        return this;    
+        return this;
     }
 
 }

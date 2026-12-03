@@ -16,15 +16,15 @@ namespace TimeSheet.Application.Tests.TeamMembers.Commands;
 [TestFixture]
 public class CreateTeamMemberHandlerTests
 {
-    private CreateTeamMemberTestContext context=null!;
+    private CreateTeamMemberTestContext context = null!;
 
     [SetUp]
     public void SetUp()
     {
-            context=new CreateTeamMemberTestContext();
+        context = new CreateTeamMemberTestContext();
     }
-    
-    [Test]   
+
+    [Test]
     public void Handle_EmailAlreadyExists_ThrowsConflictException()
     {
         context.WithEmailTaken();
@@ -34,7 +34,7 @@ public class CreateTeamMemberHandlerTests
 
         context.RepositoryMock.Verify(r => r.AddAsync(It.IsAny<TeamMemberModel>()), Times.Never);
     }
-    
+
     [Test]
     public async Task Handle_ValidCommand_AddsMemberAndReturnsDto()
     {
@@ -88,7 +88,7 @@ public class CreateTeamMemberTestContext
             Password = Password,
             HoursPerWeek = 40,
             Role = Role.Admin,
-            Status=MemberStatus.Active
+            Status = MemberStatus.Active
         });
     }
 

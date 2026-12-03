@@ -28,9 +28,9 @@ public class TeamMemberModel
     }
     public void ChangePassword(string newPasswordHash)
     {
-        if(string.IsNullOrWhiteSpace(newPasswordHash))
+        if (string.IsNullOrWhiteSpace(newPasswordHash))
             throw new DomainException("PasswordHash is required");
-        PasswordHash=newPasswordHash;
+        PasswordHash = newPasswordHash;
     }
     public void Update(string name, string username, string email, double hours, Role role, MemberStatus status)
     {

@@ -22,10 +22,10 @@ public class GetTimeEntryByIdHandler : IRequestHandler<GetTimeEntryByIdQuery, Ti
         ICurrentUserService currentUserService)
     {
         TimeEntryRepository = timeEntryRepository;
-        ProjectRepository=projectRepository;
-        ClientRepository=clientRepository;
-        CategoryRepository=categoryRepository;
-        CurrentUserService=currentUserService;
+        ProjectRepository = projectRepository;
+        ClientRepository = clientRepository;
+        CategoryRepository = categoryRepository;
+        CurrentUserService = currentUserService;
 
     }
 
@@ -33,17 +33,17 @@ public class GetTimeEntryByIdHandler : IRequestHandler<GetTimeEntryByIdQuery, Ti
 
     public async Task<TimeEntryResponse> Handle(GetTimeEntryByIdQuery request, CancellationToken cancellationToken)
     {
-        var timeEntry=await TimeEntryRepository.GetByIdAsync(request.id)
+        var timeEntry = await TimeEntryRepository.GetByIdAsync(request.id)
                     ?? throw new NotFoundException("Time entry not found");
-        if(timeEntry.TeamMemberId!=CurrentUserService.UserId)
-                    throw new ForbiddenException("You can only view you own time entities");
-        var project=await ProjectRepository.GetByIdAsync(timeEntry.ProjectId, includeInactive: true)
+        if (timeEntry.TeamMemberId != CurrentUserService.UserId)
+            throw new ForbiddenException("You can only view you own time entities");
+        var project = await ProjectRepository.GetByIdAsync(timeEntry.ProjectId, includeInactive: true)
                     ?? throw new NotFoundException("Project not found");
-        var category=await CategoryRepository.GetByIdAsync(timeEntry.CategoryId)
+        var category = await CategoryRepository.GetByIdAsync(timeEntry.CategoryId)
                     ?? throw new NotFoundException("Category not found");
-        var client=await ClientRepository.GetByIdAsync(project.ClientId)
+        var client = await ClientRepository.GetByIdAsync(project.ClientId)
                     ?? throw new NotFoundException("Project not found");
-        
+
         return timeEntry.ToResponse(project, client, category);
     }
 

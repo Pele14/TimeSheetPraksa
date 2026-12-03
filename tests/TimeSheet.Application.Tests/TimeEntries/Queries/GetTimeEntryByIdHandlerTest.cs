@@ -59,7 +59,7 @@ public class GetTimeEntryHandlerTests
                .WithProjectExisting()
                .WithClientNotFound()
                .WithCategoryExisting();
-        Assert.ThrowsAsync<NotFoundException>(()=>
+        Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.GetQuery(), CancellationToken.None));
 
 
@@ -82,7 +82,7 @@ public class GetTimeEntryHandlerTests
                .WithProjectNotFound()
                .WithClientExisting()
                .WithCategoryExisting();
-        Assert.ThrowsAsync<NotFoundException>(()=>
+        Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.GetQuery(), CancellationToken.None));
     }
 
@@ -93,32 +93,33 @@ public class GetTimeEntryHandlerTests
                .WithProjectExisting()
                .WithClientExisting()
                .WithCategoryNotFound();
-        Assert.ThrowsAsync<NotFoundException>(()=>
+        Assert.ThrowsAsync<NotFoundException>(() =>
             context.Handler.Handle(context.GetQuery(), CancellationToken.None));
     }
 }
 
 public class GetTimeEntryTestContext
-{  public const string ProjectName="Project";
-    public const string ClientName="Aleksa";
-    public const string CategoryName="Backend Dev";
-    public const double Hours=7.5;
-    public Guid timeEntryId{get; }=Guid.NewGuid();
-    public Guid categoryId{get; }=Guid.NewGuid();
-    public Guid projectId{get; }=Guid.NewGuid();
-    public Guid clientId{get; }=Guid.NewGuid();
-    public Guid memberId{get; }=Guid.NewGuid();
+{
+    public const string ProjectName = "Project";
+    public const string ClientName = "Aleksa";
+    public const string CategoryName = "Backend Dev";
+    public const double Hours = 7.5;
+    public Guid timeEntryId { get; } = Guid.NewGuid();
+    public Guid categoryId { get; } = Guid.NewGuid();
+    public Guid projectId { get; } = Guid.NewGuid();
+    public Guid clientId { get; } = Guid.NewGuid();
+    public Guid memberId { get; } = Guid.NewGuid();
 
     public Mock<ITimeEntryRepository> TimeEntryRepositoryMock { get; } = new();
     public Mock<IClientRepository> ClientRepositoryMock { get; } = new();
     public Mock<ICategoryRepository> CategoryRepositoryMock { get; } = new();
     public Mock<IProjectRepository> ProjectRepositoryMock { get; } = new();
-    public Mock<ICurrentUserService> CurrentUserServiceMock{get; }= new();
+    public Mock<ICurrentUserService> CurrentUserServiceMock { get; } = new();
     public GetTimeEntryByIdHandler Handler { get; }
 
     public GetTimeEntryTestContext()
-    {   
-        CurrentUserServiceMock.Setup(s=> s.UserId).Returns(memberId);
+    {
+        CurrentUserServiceMock.Setup(s => s.UserId).Returns(memberId);
         Handler = new GetTimeEntryByIdHandler(TimeEntryRepositoryMock.Object, ProjectRepositoryMock.Object, ClientRepositoryMock.Object, CategoryRepositoryMock.Object, CurrentUserServiceMock.Object);
 
     }
@@ -155,7 +156,7 @@ public class GetTimeEntryTestContext
         ClientRepositoryMock
             .Setup(r => r.GetByIdAsync(clientId))
             .ReturnsAsync(new ClientModel(
-                clientId, ClientName, "Bulevar 10", "Novi Sad", "21000",Country.Serbia
+                clientId, ClientName, "Bulevar 10", "Novi Sad", "21000", Country.Serbia
             ));
 
         return this;
@@ -170,17 +171,17 @@ public class GetTimeEntryTestContext
         return this;
     }
 
-     public GetTimeEntryTestContext WithProjectExisting()
+    public GetTimeEntryTestContext WithProjectExisting()
     {
         ProjectRepositoryMock
-            .Setup(r=> r.GetByIdAsync(projectId, true))
+            .Setup(r => r.GetByIdAsync(projectId, true))
             .ReturnsAsync(new ProjectModel(projectId, ProjectName, "Descripion", ProjectStatus.Active, clientId, memberId));
         return this;
     }
-     public GetTimeEntryTestContext WithProjectNotFound()
+    public GetTimeEntryTestContext WithProjectNotFound()
     {
         ProjectRepositoryMock
-            .Setup(r=> r.GetByIdAsync(projectId, true))
+            .Setup(r => r.GetByIdAsync(projectId, true))
             .ReturnsAsync((ProjectModel?)null);
         return this;
     }
@@ -191,18 +192,18 @@ public class GetTimeEntryTestContext
             .Returns(Guid.NewGuid());
         return this;
     }
- 
+
     public GetTimeEntryTestContext WithCategoryExisting()
     {
         CategoryRepositoryMock
-            .Setup(r=> r.GetByIdAsync(categoryId))
+            .Setup(r => r.GetByIdAsync(categoryId))
             .ReturnsAsync(new CategoryModel(categoryId, CategoryName));
         return this;
     }
-     public GetTimeEntryTestContext WithCategoryNotFound()
+    public GetTimeEntryTestContext WithCategoryNotFound()
     {
         CategoryRepositoryMock
-            .Setup(r=> r.GetByIdAsync(categoryId))
+            .Setup(r => r.GetByIdAsync(categoryId))
             .ReturnsAsync((CategoryModel?)null);
         return this;
     }

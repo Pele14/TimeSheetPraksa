@@ -51,7 +51,7 @@ public class GetProjectHandlerTests
         context
             .WithProjectExisting()
             .WithClientNotFound();
-        var result=await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
+        var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
         Assert.That(result.ClientName, Is.Empty);
 
     }
@@ -59,9 +59,9 @@ public class GetProjectHandlerTests
 
 public class GetProjectTestContext
 {
-    public const string ClientName="VegaIT";
+    public const string ClientName = "VegaIT";
     public Guid ProjectId { get; } = Guid.NewGuid();
-    public Guid ClientId{ get;}=Guid.NewGuid();
+    public Guid ClientId { get; } = Guid.NewGuid();
     public ProjectModel Project { get; }
 
     public Mock<IProjectRepository> ProjectRepositoryMock { get; } = new();
@@ -105,7 +105,7 @@ public class GetProjectTestContext
         ClientRepositoryMock
             .Setup(r => r.GetByIdAsync(ClientId))
             .ReturnsAsync(new ClientModel(
-                ClientId, ClientName, "Bulevar 10", "Novi Sad", "21000",Country.Serbia
+                ClientId, ClientName, "Bulevar 10", "Novi Sad", "21000", Country.Serbia
             ));
 
         return this;

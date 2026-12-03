@@ -20,16 +20,16 @@ public class ClientModel
         Address = address;
         City = city;
         Zip = zip;
-        Country=country;
+        Country = country;
     }
     public void Update(string name, string address, string city, string zip, Country country)
     {
         Validate(name, address, city, zip, country);
         Name = name;
         Address = address;
-        City=city;
-        Zip=zip;
-        Country=country;
+        City = city;
+        Zip = zip;
+        Country = country;
     }
 
     public static void Validate(string name, string address, string city, string zip, Country country)

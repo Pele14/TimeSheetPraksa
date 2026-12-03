@@ -18,11 +18,11 @@ public class CategoryController : ControllerBase
 
     public CategoryController(IMediator mediator)
     {
-        _mediator=mediator;
+        _mediator = mediator;
     }
 
     [HttpGet]
-    public async Task<ActionResult>GetAll()
+    public async Task<ActionResult> GetAll()
     {
 
         return Ok(await _mediator.Send(new GetCategoriesQuery()));

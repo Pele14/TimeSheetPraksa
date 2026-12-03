@@ -13,7 +13,7 @@ public class ReportRepository : IReportRepository
 
     public ReportRepository(AppDbContext context)
     {
-        _context=context;
+        _context = context;
 
     }
 

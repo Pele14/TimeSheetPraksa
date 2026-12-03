@@ -16,7 +16,7 @@ public static class ClientMapper
             Address = client.Address,
             City = client.City,
             Zip = client.Zip,
-            Country=client.Country
+            Country = client.Country
 
         };
 
@@ -32,7 +32,7 @@ public static class ClientMapper
         client.Address = entity.Address;
         client.City = entity.City;
         client.Zip = entity.Zip;
-        client.Country=entity.Country;
+        client.Country = entity.Country;
 
     }
 

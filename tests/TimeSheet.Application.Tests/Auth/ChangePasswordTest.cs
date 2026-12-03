@@ -14,12 +14,12 @@ namespace TimeSheet.Application.Tests.Auth;
 [TestFixture]
 public class ChangePasswordTest
 {
-    private ChangePasswordTestContext context=null!;
+    private ChangePasswordTestContext context = null!;
 
     [SetUp]
     public void SetUp()
     {
-        context=new ChangePasswordTestContext();
+        context = new ChangePasswordTestContext();
     }
 
     [Test]
@@ -27,10 +27,10 @@ public class ChangePasswordTest
     {
         context.WithMemberExisting()
                .WithCurrentPasswordCorrect();
-            
+
         await context.Service.ChangePasswordAsync(context.userId, context.CreateRequest());
 
-        context.TeamMemberRepositoryMock.Verify(r=> r.UpdatePasswordAsync(
+        context.TeamMemberRepositoryMock.Verify(r => r.UpdatePasswordAsync(
                 context.userId, ChangePasswordTestContext.NewHash), Times.Once);
     }
 
@@ -39,7 +39,7 @@ public class ChangePasswordTest
     {
         context.WithMemberNotFound();
 
-        Assert.ThrowsAsync<NotFoundException>(()=>
+        Assert.ThrowsAsync<NotFoundException>(() =>
             context.Service.ChangePasswordAsync(context.userId, context.CreateRequest()));
 
         context.VerifyPasswordNotUpdated();
@@ -51,7 +51,7 @@ public class ChangePasswordTest
         context.WithMemberExisting()
                .WithCurrentPasswordWrong();
 
-        Assert.ThrowsAsync<BadRequestException>(()=>
+        Assert.ThrowsAsync<BadRequestException>(() =>
             context.Service.ChangePasswordAsync(context.userId, context.CreateRequest()));
 
         context.VerifyPasswordNotUpdated();
@@ -63,13 +63,13 @@ public class ChangePasswordTest
         context.WithMemberExisting()
                .WithCurrentPasswordCorrect();
 
-        var request=new ChangePasswordRequest
+        var request = new ChangePasswordRequest
         {
-            CurrentPassword=ChangePasswordTestContext.CurrentPassword,
-            NewPassword=ChangePasswordTestContext.CurrentPassword
+            CurrentPassword = ChangePasswordTestContext.CurrentPassword,
+            NewPassword = ChangePasswordTestContext.CurrentPassword
         };
 
-        Assert.ThrowsAsync<FluentValidation.ValidationException>(()=>
+        Assert.ThrowsAsync<FluentValidation.ValidationException>(() =>
             context.Service.ChangePasswordAsync(context.userId, request));
 
         context.VerifyPasswordNotUpdated();
@@ -80,24 +80,24 @@ public class ChangePasswordTest
 }
 public class ChangePasswordTestContext
 {
-    public const string CurrentPassword="Old12345";
-    public const string NewPassword="New12345";
-    public const string CurrentHash="current-hash";
-    public const string NewHash="new-hash";
+    public const string CurrentPassword = "Old12345";
+    public const string NewPassword = "New12345";
+    public const string CurrentHash = "current-hash";
+    public const string NewHash = "new-hash";
 
-    public Guid userId{get;}=Guid.NewGuid();
+    public Guid userId { get; } = Guid.NewGuid();
 
-    public Mock<ITeamMemberRepository> TeamMemberRepositoryMock{get; }=new();
-    public Mock<IPasswordHasher> PasswordHasherMock{get; }=new();
-    public Mock<ITokenService> TokenServiceMock{get; }=new();
-    public AuthService Service{get; }
+    public Mock<ITeamMemberRepository> TeamMemberRepositoryMock { get; } = new();
+    public Mock<IPasswordHasher> PasswordHasherMock { get; } = new();
+    public Mock<ITokenService> TokenServiceMock { get; } = new();
+    public AuthService Service { get; }
 
     public ChangePasswordTestContext()
     {
         PasswordHasherMock
-            .Setup(h=> h.Hash(NewPassword))
+            .Setup(h => h.Hash(NewPassword))
             .Returns(NewHash);
-        Service=new AuthService(
+        Service = new AuthService(
             TokenServiceMock.Object,
             PasswordHasherMock.Object,
             TeamMemberRepositoryMock.Object,
@@ -109,22 +109,22 @@ public class ChangePasswordTestContext
     {
         return new ChangePasswordRequest
         {
-            CurrentPassword=CurrentPassword,
-            NewPassword=NewPassword
+            CurrentPassword = CurrentPassword,
+            NewPassword = NewPassword
         };
     }
 
     public ChangePasswordTestContext WithMemberExisting()
     {
         TeamMemberRepositoryMock
-            .Setup(r=> r.GetByIdAsync(userId))    
+            .Setup(r => r.GetByIdAsync(userId))
             .ReturnsAsync(new TeamMemberModel(userId, "Aleksa", "aleksa", "aleksa.pele03@gmail.com", CurrentHash, 40, Role.Admin, MemberStatus.Active));
         return this;
     }
-     public ChangePasswordTestContext WithMemberNotFound()
+    public ChangePasswordTestContext WithMemberNotFound()
     {
         TeamMemberRepositoryMock
-            .Setup(r=> r.GetByIdAsync(userId))    
+            .Setup(r => r.GetByIdAsync(userId))
             .ReturnsAsync((TeamMemberModel?)null);
         return this;
     }
@@ -132,7 +132,7 @@ public class ChangePasswordTestContext
     public ChangePasswordTestContext WithCurrentPasswordCorrect()
     {
         PasswordHasherMock
-            .Setup(h=> h.Verify(CurrentPassword, CurrentHash))
+            .Setup(h => h.Verify(CurrentPassword, CurrentHash))
             .Returns(true);
         return this;
     }
@@ -140,14 +140,14 @@ public class ChangePasswordTestContext
     public ChangePasswordTestContext WithCurrentPasswordWrong()
     {
         PasswordHasherMock
-            .Setup(h=> h.Verify(CurrentPassword, CurrentHash))
+            .Setup(h => h.Verify(CurrentPassword, CurrentHash))
             .Returns(false);
         return this;
     }
 
     public void VerifyPasswordNotUpdated()
     {
-        TeamMemberRepositoryMock.Verify(r=> r.UpdatePasswordAsync(It.IsAny<Guid>(), It.IsAny<string>()), Times.Never);
+        TeamMemberRepositoryMock.Verify(r => r.UpdatePasswordAsync(It.IsAny<Guid>(), It.IsAny<string>()), Times.Never);
     }
 
 }

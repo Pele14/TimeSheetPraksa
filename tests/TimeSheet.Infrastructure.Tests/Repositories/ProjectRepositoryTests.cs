@@ -18,12 +18,12 @@ namespace TimeSheet.Infrastructure.Tests.Repositories;
 [TestFixture]
 public class ProjectRepositoryTests
 {
-    private TestDatabase database=null!;
+    private TestDatabase database = null!;
 
     [SetUp]
     public void SetUp()
     {
-        database=new TestDatabase();
+        database = new TestDatabase();
 
     }
 
@@ -36,13 +36,13 @@ public class ProjectRepositoryTests
     [Test]
     public async Task AddAsync_()
     {
-        var (client, lead)=await AddParentsAsync();
-        var project=await AddProjectAsync(client.Id, lead.Id);
+        var (client, lead) = await AddParentsAsync();
+        var project = await AddProjectAsync(client.Id, lead.Id);
 
-        using(var context= database.CreateContext())
+        using (var context = database.CreateContext())
         {
-            var repository=new ProjectRepository(context);
-            var result=await repository.GetByIdAsync(project.Id);
+            var repository = new ProjectRepository(context);
+            var result = await repository.GetByIdAsync(project.Id);
 
             Assert.That(result, Is.Not.Null);
             Assert.That(result!.Name, Is.EqualTo(project.Name));
@@ -56,21 +56,21 @@ public class ProjectRepositoryTests
     [Test]
     public async Task UpdateAsync_()
     {
-        var(oldClient, oldLead)=await AddParentsAsync();
-        var(newClient, newLead)=await AddParentsAsync("Marko", "marko@gmail.com", "marko123");
-        var Project=await AddProjectAsync(oldClient.Id, oldLead.Id);
+        var (oldClient, oldLead) = await AddParentsAsync();
+        var (newClient, newLead) = await AddParentsAsync("Marko", "marko@gmail.com", "marko123");
+        var Project = await AddProjectAsync(oldClient.Id, oldLead.Id);
 
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
-            var repository=new ProjectRepository(context);
-            var loaded=await repository.GetByIdAsync(Project.Id);
+            var repository = new ProjectRepository(context);
+            var loaded = await repository.GetByIdAsync(Project.Id);
 
             loaded!.Update("Novi naziv", "Novi opis", ProjectStatus.Inactive, newClient.Id, newLead.Id);
             await repository.UpdateAsync(loaded);
         }
-        using(var context= database.CreateContext())
+        using (var context = database.CreateContext())
         {
-            var result=await new ProjectRepository(context).GetByIdAsync(Project.Id, includeInactive: true);
+            var result = await new ProjectRepository(context).GetByIdAsync(Project.Id, includeInactive: true);
 
             Assert.That(result!.Name, Is.EqualTo("Novi naziv"));
             Assert.That(result.Description, Is.EqualTo("Novi opis"));
@@ -84,24 +84,24 @@ public class ProjectRepositoryTests
     [Test]
     public async Task DeleteAsync_()
     {
-        var(client, lead)=await AddParentsAsync();
-        var Project=await AddProjectAsync(client.Id, lead.Id);
+        var (client, lead) = await AddParentsAsync();
+        var Project = await AddProjectAsync(client.Id, lead.Id);
 
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
             await new ProjectRepository(context).DeleteAsync(Project.Id);
 
         }
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
-            var row=await context.Projects
+            var row = await context.Projects
                     .IgnoreQueryFilters()
                     .AsNoTracking()
-                    .SingleAsync(t=> t.Id==Project.Id);
+                    .SingleAsync(t => t.Id == Project.Id);
             Assert.That(row.IsDeleted, Is.True);
             Assert.That(row.DeletedAt, Is.Not.Null);
 
-            var result=await new ProjectRepository(context).GetByIdAsync(Project.Id);
+            var result = await new ProjectRepository(context).GetByIdAsync(Project.Id);
             Assert.That(result, Is.Null);
         }
     }
@@ -109,11 +109,11 @@ public class ProjectRepositoryTests
     [Test]
     public async Task ExistsByNameAsync()
     {
-        var (client, lead)= await AddParentsAsync();
+        var (client, lead) = await AddParentsAsync();
         await AddProjectAsync(client.Id, lead.Id, "Project");
 
-        using var context=database.CreateContext();
-        var exists=await new ProjectRepository(context).ExistsByNameAsync(" PROJECT ");
+        using var context = database.CreateContext();
+        var exists = await new ProjectRepository(context).ExistsByNameAsync(" PROJECT ");
 
         Assert.That(exists, Is.True);
     }
@@ -121,33 +121,33 @@ public class ProjectRepositoryTests
     [Test]
     public async Task DeleteProjectAndTimeEntries()
     {
-        var (client, lead)=await AddParentsAsync();
-        var project= await AddProjectAsync(client.Id, lead.Id);
-        var category= TestData.CreateCategory();
-        var entry=TestData.CreateTimeEntry(project.Id, category.Id, lead.Id);
+        var (client, lead) = await AddParentsAsync();
+        var project = await AddProjectAsync(client.Id, lead.Id);
+        var category = TestData.CreateCategory();
+        var entry = TestData.CreateTimeEntry(project.Id, category.Id, lead.Id);
 
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
             context.Categories.Add(category);
             await context.SaveChangesAsync();
             await new TimeEntryRepository(context).AddAsync(entry);
         }
-        using(var context= database.CreateContext())
+        using (var context = database.CreateContext())
         {
             await new ProjectRepository(context).DeleteAsync(project.Id);
 
         }
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
-            var row=await context.Projects
+            var row = await context.Projects
                     .IgnoreQueryFilters()
                     .AsNoTracking()
-                    .SingleAsync(t=> t.Id==project.Id);
-            
-            var entryRow=await context.TimeEntries
+                    .SingleAsync(t => t.Id == project.Id);
+
+            var entryRow = await context.TimeEntries
                     .IgnoreQueryFilters()
                     .AsNoTracking()
-                    .SingleAsync(t=> t.Id==entry.Id);
+                    .SingleAsync(t => t.Id == entry.Id);
 
             Assert.That(row.IsDeleted, Is.True);
             Assert.That(entryRow.IsDeleted, Is.True);
@@ -157,20 +157,20 @@ public class ProjectRepositoryTests
     [Test]
     public async Task GetAllAsync_()
     {
-        var(client, lead)= await AddParentsAsync();
+        var (client, lead) = await AddParentsAsync();
         await AddProjectAsync(client.Id, lead.Id, "Project");
         await AddProjectAsync(client.Id, lead.Id, "Project 2");
-        var deleted=await AddProjectAsync(client.Id, lead.Id, "Project 3");
+        var deleted = await AddProjectAsync(client.Id, lead.Id, "Project 3");
 
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
             await new ProjectRepository(context).DeleteAsync(deleted.Id);
         }
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
-            var result=await new ProjectRepository(context).GetAllAsync();
+            var result = await new ProjectRepository(context).GetAllAsync();
 
-            Assert.That(result.Select(p=>p.Name), Is.EqualTo(new[]{"Project", "Project 2", }));
+            Assert.That(result.Select(p => p.Name), Is.EqualTo(new[] { "Project", "Project 2", }));
 
         }
     }
@@ -179,11 +179,11 @@ public class ProjectRepositoryTests
     [Test]
     public async Task AddAsync_DuplicateName()
     {
-        var(client, lead)=await AddParentsAsync();
+        var (client, lead) = await AddParentsAsync();
         await AddProjectAsync(client.Id, lead.Id, "Project");
 
-        using var context= database.CreateContext();
-        var repository=new ProjectRepository(context);
+        using var context = database.CreateContext();
+        var repository = new ProjectRepository(context);
 
         Assert.ThrowsAsync(Is.InstanceOf<DbException>(),
            async () => await repository.AddAsync(TestData.CreateProject(client.Id, lead.Id, "Project")));
@@ -193,17 +193,17 @@ public class ProjectRepositoryTests
     [Test]
     public async Task GetbyId_InactiveProject()
     {
-        var(client, lead)=await AddParentsAsync();
-        var project=TestData.CreateProject(client.Id, lead.Id, status: ProjectStatus.Inactive);
+        var (client, lead) = await AddParentsAsync();
+        var project = TestData.CreateProject(client.Id, lead.Id, status: ProjectStatus.Inactive);
 
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
             await new ProjectRepository(context).AddAsync(project);
 
         }
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
-            var repository=new ProjectRepository(context);
+            var repository = new ProjectRepository(context);
             Assert.That(await repository.GetByIdAsync(project.Id), Is.Null);
             Assert.That(await repository.GetByIdAsync(project.Id, includeInactive: true), Is.Not.Null);
 
@@ -213,37 +213,37 @@ public class ProjectRepositoryTests
     [Test]
     public async Task GetAllAsync_InactiveProject()
     {
-        var(client, lead)=await AddParentsAsync();
+        var (client, lead) = await AddParentsAsync();
         await AddProjectAsync(client.Id, lead.Id, "Aktivan");
 
-        using(var context = database.CreateContext())
+        using (var context = database.CreateContext())
         {
             await new ProjectRepository(context).AddAsync(
                 TestData.CreateProject(client.Id, lead.Id, "Neaktivan", ProjectStatus.Inactive));
-            
-        }
-        using(var context = database.CreateContext())
-        {
-            var repository=new ProjectRepository(context);
-            var active=await repository.GetAllAsync();
-            var all=await repository.GetAllAsync(includeInactive: true);
 
-            Assert.That(active.Select(p=> p.Name), Is.EqualTo(new[]{"Aktivan"}));
-            Assert.That(all.Select(p=> p.Name), Is.EqualTo(new[]{"Aktivan", "Neaktivan"}));
+        }
+        using (var context = database.CreateContext())
+        {
+            var repository = new ProjectRepository(context);
+            var active = await repository.GetAllAsync();
+            var all = await repository.GetAllAsync(includeInactive: true);
+
+            Assert.That(active.Select(p => p.Name), Is.EqualTo(new[] { "Aktivan" }));
+            Assert.That(all.Select(p => p.Name), Is.EqualTo(new[] { "Aktivan", "Neaktivan" }));
         }
     }
 
     [Test]
     public async Task ExistsByNameAsync_InactiveProject()
     {
-        var(client, lead)=await AddParentsAsync();
+        var (client, lead) = await AddParentsAsync();
 
-        using(var context= database.CreateContext())
+        using (var context = database.CreateContext())
         {
             await new ProjectRepository(context).AddAsync(
                     TestData.CreateProject(client.Id, lead.Id, "Arhiva", ProjectStatus.Inactive));
         }
-        using(var context= database.CreateContext())
+        using (var context = database.CreateContext())
         {
             Assert.That(await new ProjectRepository(context).ExistsByNameAsync("arhiva"));
         }
@@ -252,20 +252,20 @@ public class ProjectRepositoryTests
     [Test]
     public async Task GetAllAsync_ByClient()
     {
-        var(clientA,  lead)=await AddParentsAsync();
-        var(clientB, _)=await AddParentsAsync("Marko", "marko@gmail.com", "marko123");
+        var (clientA, lead) = await AddParentsAsync();
+        var (clientB, _) = await AddParentsAsync("Marko", "marko@gmail.com", "marko123");
         await AddProjectAsync(clientA.Id, lead.Id, "Projekat A");
         await AddProjectAsync(clientB.Id, lead.Id, "Projekat B");
 
-        using var context=database.CreateContext();
-        var result=await new ProjectRepository(context).GetAllAsync(clientId: clientA.Id);
+        using var context = database.CreateContext();
+        var result = await new ProjectRepository(context).GetAllAsync(clientId: clientA.Id);
 
-        Assert.That(result.Select(p=> p.Name), Is.EqualTo(new[] {"Projekat A"}));
+        Assert.That(result.Select(p => p.Name), Is.EqualTo(new[] { "Projekat A" }));
 
     }
 
 
-    private async Task<ProjectModel> AddProjectAsync(Guid clientid, Guid leadid, string name="VegaIT")
+    private async Task<ProjectModel> AddProjectAsync(Guid clientid, Guid leadid, string name = "VegaIT")
     {
         var project = TestData.CreateProject(clientid, leadid, name);
 
@@ -274,19 +274,19 @@ public class ProjectRepositoryTests
 
         return project;
     }
-    private async Task<(ClientModel clientModel, TeamMemberModel teamMemberModel)>AddParentsAsync(
-        string clientName="Aleksa",
-        string email="aleksa.pele03@gmail.com",
-        string username="aleksa123"
+    private async Task<(ClientModel clientModel, TeamMemberModel teamMemberModel)> AddParentsAsync(
+        string clientName = "Aleksa",
+        string email = "aleksa.pele03@gmail.com",
+        string username = "aleksa123"
     )
     {
-        var client=TestData.CreateClient(clientName);
-        var lead=TestData.CreateMember(email, username);
+        var client = TestData.CreateClient(clientName);
+        var lead = TestData.CreateMember(email, username);
 
-        using var context=database.CreateContext();
+        using var context = database.CreateContext();
         await new ClientRepository(context).AddAsync(client);
         await new TeamMemberRepository(context).AddAsync(lead);
-            
+
         return (client, lead);
     }
 }

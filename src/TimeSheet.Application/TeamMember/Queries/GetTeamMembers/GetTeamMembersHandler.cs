@@ -20,7 +20,7 @@ public class GetTeamMembersHandler : IRequestHandler<GetTeamMembersQuery, TeamMe
 
         return new TeamMembersResponse
         {
-           TeamMembers= members.Select(m => m.ToResponse()).ToList()
+            TeamMembers = members.Select(m => m.ToResponse()).ToList()
 
 
         };

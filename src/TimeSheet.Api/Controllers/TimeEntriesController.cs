@@ -57,13 +57,13 @@ public class TimeEntriesController : ControllerBase
 
     }
     [HttpGet("day")]
-    public async Task<ActionResult<DayTimeEntriesResponse>>GetDay([FromQuery]DateOnly date, CancellationToken cancellationToken)
+    public async Task<ActionResult<DayTimeEntriesResponse>> GetDay([FromQuery] DateOnly date, CancellationToken cancellationToken)
     {
         return Ok(await Mediator.Send(new GetDayTimeEntriesQuery(date), cancellationToken));
     }
 
     [HttpGet("summary")]
-    public async Task<ActionResult<GetTimeEntriesSummaryRequest>> GetSummary([FromQuery]GetTimeEntriesSummaryRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<GetTimeEntriesSummaryRequest>> GetSummary([FromQuery] GetTimeEntriesSummaryRequest request, CancellationToken cancellationToken)
     {
         return Ok(await Mediator.Send(new GetTimeEntriesSummaryQuery(request), cancellationToken));
     }

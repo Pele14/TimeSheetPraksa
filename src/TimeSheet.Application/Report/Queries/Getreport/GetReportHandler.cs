@@ -12,28 +12,28 @@ public class GetReportHandler : IRequestHandler<GetReportQuery, ReportResponse>
 
     public GetReportHandler(IReportRepository reportRepository)
     {
-        ReportRepository=reportRepository;
+        ReportRepository = reportRepository;
     }
     public async Task<ReportResponse> Handle(GetReportQuery query, CancellationToken cancellationToken)
     {
-        var request=query.Request;
+        var request = query.Request;
 
-    
-        var items=await ReportRepository.GetReportAsync(request.ToFilter());
+
+        var items = await ReportRepository.GetReportAsync(request.ToFilter());
 
         return new ReportResponse
         {
-            Total=items.Sum(i=> i.Time),
-            Items=items.Select(i=> new ReportItemResponse
+            Total = items.Sum(i => i.Time),
+            Items = items.Select(i => new ReportItemResponse
             {
-                Date=i.Date,
-                TeamMemberName=i.TeamMemberName,
-                ClientName=i.ClientName,
-                ProjectName=i.ProjectName,
-                CategoryName=i.CategoryName,
-                Description=i.Description,
-                Time=i.Time,
-                TeamMemberId=i.TeamMemberId
+                Date = i.Date,
+                TeamMemberName = i.TeamMemberName,
+                ClientName = i.ClientName,
+                ProjectName = i.ProjectName,
+                CategoryName = i.CategoryName,
+                Description = i.Description,
+                Time = i.Time,
+                TeamMemberId = i.TeamMemberId
             }).ToList()
         };
     }

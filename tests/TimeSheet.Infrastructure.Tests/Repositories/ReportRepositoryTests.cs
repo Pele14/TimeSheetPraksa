@@ -11,28 +11,28 @@ namespace TimeSheet.Infrastructure.Tests.Repositories;
 [TestFixture]
 public class ReportRepositoryTests
 {
-    private TestDatabase database=null!;
-    private TeamMemberModel aleksa=null!;
-    private TeamMemberModel nikola=null!;
-    private ClientModel vegaIT=null!;
-    private ClientModel continental=null!;
-    private ProjectModel pr1=null!;
-    private ProjectModel pr2=null!;
+    private TestDatabase database = null!;
+    private TeamMemberModel aleksa = null!;
+    private TeamMemberModel nikola = null!;
+    private ClientModel vegaIT = null!;
+    private ClientModel continental = null!;
+    private ProjectModel pr1 = null!;
+    private ProjectModel pr2 = null!;
 
     [SetUp]
     public async Task SetUp()
     {
-        database=new TestDatabase();
+        database = new TestDatabase();
 
-        aleksa=TestData.CreateMember("aleksa.pele03@gmail.com", "aleksa", name: "Aleksa");
-        nikola=TestData.CreateMember("nikola@gmail.com", "nikola", name: "Nikola");
-        vegaIT=TestData.CreateClient("VegaIT");
-        continental=TestData.CreateClient("Continental");
-        pr1=TestData.CreateProject(vegaIT.Id, aleksa.Id, "Projekat1");
-        pr2=TestData.CreateProject(continental.Id, nikola.Id, "Projekat2");
-        var category=TestData.CreateCategory();
+        aleksa = TestData.CreateMember("aleksa.pele03@gmail.com", "aleksa", name: "Aleksa");
+        nikola = TestData.CreateMember("nikola@gmail.com", "nikola", name: "Nikola");
+        vegaIT = TestData.CreateClient("VegaIT");
+        continental = TestData.CreateClient("Continental");
+        pr1 = TestData.CreateProject(vegaIT.Id, aleksa.Id, "Projekat1");
+        pr2 = TestData.CreateProject(continental.Id, nikola.Id, "Projekat2");
+        var category = TestData.CreateCategory();
 
-        using var context=database.CreateContext();
+        using var context = database.CreateContext();
         await new TeamMemberRepository(context).AddAsync(aleksa);
         await new TeamMemberRepository(context).AddAsync(nikola);
         await new ClientRepository(context).AddAsync(vegaIT);
@@ -43,18 +43,18 @@ public class ReportRepositoryTests
         context.Categories.Add(category);
         await context.SaveChangesAsync();
 
-        var entries=new TimeEntryRepository(context);
+        var entries = new TimeEntryRepository(context);
         await entries.AddAsync(TestData.CreateTimeEntry(pr1.Id, category.Id, aleksa.Id, new DateOnly(2026, 11, 25)));
         await entries.AddAsync(TestData.CreateTimeEntry(pr2.Id, category.Id, nikola.Id, new DateOnly(2026, 11, 25)));
         await entries.AddAsync(TestData.CreateTimeEntry(pr1.Id, category.Id, nikola.Id, new DateOnly(2026, 12, 1)));
     }
-    
+
     [TearDown]
-    public void TearDown()=> database.Dispose();
+    public void TearDown() => database.Dispose();
 
     private async Task<List<ReportItem>> GetReportAsync(ReportFilter filter)
     {
-        using var context=database.CreateContext();
+        using var context = database.CreateContext();
         return await new ReportRepository(context).GetReportAsync(filter);
 
     }
@@ -62,11 +62,11 @@ public class ReportRepositoryTests
     [Test]
     public async Task GetReportAsync_NoFilters()
     {
-        var result=await GetReportAsync(new ReportFilter());
+        var result = await GetReportAsync(new ReportFilter());
 
         Assert.That(result, Has.Count.EqualTo(3));
 
-        var first=result[0];
+        var first = result[0];
         Assert.That(first.Date, Is.EqualTo(new DateOnly(2026, 11, 25)));
         Assert.That(first.TeamMemberName, Is.EqualTo(aleksa.Name));
         Assert.That(first.ClientName, Is.EqualTo("VegaIT"));

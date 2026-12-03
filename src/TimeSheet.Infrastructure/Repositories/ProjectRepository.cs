@@ -16,7 +16,7 @@ public class ProjectRepository : IProjectRepository
     {
         _context = context;
     }
-    public async Task<ProjectModel?> GetByIdAsync(Guid id,bool includeInactive=false)
+    public async Task<ProjectModel?> GetByIdAsync(Guid id, bool includeInactive = false)
     {
         var entity = await _context.Projects
             .FromSql($"""
@@ -32,7 +32,7 @@ public class ProjectRepository : IProjectRepository
         return entity?.MapToDomain();
     }
 
-    public async Task<IEnumerable<ProjectModel>> GetAllAsync(bool includeInactive=false, Guid? clientId=null, Guid? leadId=null)
+    public async Task<IEnumerable<ProjectModel>> GetAllAsync(bool includeInactive = false, Guid? clientId = null, Guid? leadId = null)
     {
         var entities = await _context.Projects
             .FromSql($"""
@@ -65,10 +65,10 @@ public class ProjectRepository : IProjectRepository
 
     public async Task UpdateAsync(ProjectModel project)
     {
-       var e = project.MapToEntity();
-       var now = DateTime.UtcNow;
+        var e = project.MapToEntity();
+        var now = DateTime.UtcNow;
 
-       var rows = await _context.Database.ExecuteSqlAsync($"""
+        var rows = await _context.Database.ExecuteSqlAsync($"""
             UPDATE Projects
             SET Name = {e.Name},
                 Description = {e.Description},
@@ -79,8 +79,8 @@ public class ProjectRepository : IProjectRepository
             WHERE Id = {e.Id} AND IsDeleted = 0
        """);
 
-       if(rows == 0)
-        throw new KeyNotFoundException($"Project {project.Id} doesnt exist");
+        if (rows == 0)
+            throw new KeyNotFoundException($"Project {project.Id} doesnt exist");
     }
 
     public async Task DeleteAsync(Guid id)
@@ -95,7 +95,7 @@ public class ProjectRepository : IProjectRepository
             WHERE Id = {id} AND IsDeleted = 0
         """);
 
-        if(rows == 0)
+        if (rows == 0)
             throw new KeyNotFoundException("Id doesnt exist");
 
         await _context.Database.ExecuteSqlAsync($""""

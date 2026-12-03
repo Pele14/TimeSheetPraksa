@@ -10,8 +10,8 @@ public class Client : ISoftDelitable, IAuditable
     public required string Address { get; set; }
     public required string City { get; set; }
     public required string Zip { get; set; }
-    
-    public Country Country{get; set;}
+
+    public Country Country { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public bool IsDeleted { get; set; }

@@ -39,7 +39,7 @@ public class TeamMemberConfiguration : IEntityTypeConfiguration<TeamMember>
 
         builder.Property(tm => tm.CreatedAt)
             .IsRequired();
-        
+
         builder.HasIndex(tm => tm.Email)
             .IsUnique()
             .HasFilter("IsDeleted = 0");

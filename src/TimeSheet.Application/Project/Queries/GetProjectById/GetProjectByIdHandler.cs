@@ -15,7 +15,7 @@ public class GetProjectByIdHandler : IRequestHandler<GetProjectByIdQuery, Projec
     public GetProjectByIdHandler(IProjectRepository projectRepository, IClientRepository clientRepository)
     {
         ProjectRepository = projectRepository;
-        ClientRepository=clientRepository;
+        ClientRepository = clientRepository;
     }
 
 
@@ -26,7 +26,7 @@ public class GetProjectByIdHandler : IRequestHandler<GetProjectByIdQuery, Projec
 
         var entity = await ProjectRepository.GetByIdAsync(Id, includeInactive: true) ??
             throw new NotFoundException("Project doesnt exist");
-        var client= await ClientRepository.GetByIdAsync(entity.ClientId);
+        var client = await ClientRepository.GetByIdAsync(entity.ClientId);
 
         return entity.ToResponse(client?.Name ?? string.Empty);
 

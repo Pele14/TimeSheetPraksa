@@ -20,7 +20,7 @@ public class DeleteClientHandler : IRequestHandler<DeleteClientCommand>
     public async Task Handle(DeleteClientCommand request, CancellationToken cancellationToken)
     {
         var id = request.Id;
-        _ = await ClientRepository.GetByIdAsync(id) 
+        _ = await ClientRepository.GetByIdAsync(id)
             ?? throw new NotFoundException("Email doesn't exist");
         await ClientRepository.DeleteAsync(id);
 

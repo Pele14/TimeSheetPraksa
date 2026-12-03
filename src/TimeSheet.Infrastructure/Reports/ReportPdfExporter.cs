@@ -37,12 +37,12 @@ public class ReportPdfExporter : IReportPdfExporter
                         table.ColumnsDefinition(columns =>
                         {
                             columns.ConstantColumn(70);
-                            columns.RelativeColumn(2); 
-                            columns.RelativeColumn(2);  
-                            columns.RelativeColumn(2);  
-                            columns.RelativeColumn(2);  
-                            columns.RelativeColumn(3);   
-                            columns.ConstantColumn(45);  
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(3);
+                            columns.ConstantColumn(45);
                         });
 
                         table.Header(header =>

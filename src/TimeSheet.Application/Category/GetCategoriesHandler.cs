@@ -24,7 +24,7 @@ public class GetCategoriesHandler : IRequestHandler<GetCategoriesQuery, Categori
 
         return new CategoriesResponse
         {
-           Categories= members.Select(c=>new CategoryReponse{Id=c.Id, Name=c.Name}).ToList()
+            Categories = members.Select(c => new CategoryReponse { Id = c.Id, Name = c.Name }).ToList()
         };
     }
 }

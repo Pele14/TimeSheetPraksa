@@ -27,8 +27,8 @@ public class GetAllProjectsHandlerTests
         var result = await context.Handler.Handle(context.CreateQuery(), CancellationToken.None);
 
         Assert.That(result.Projects, Has.Count.EqualTo(2));
-        var vega=result.Projects.Single(p => p.Name== "VegaIT");
-        var continental=result.Projects.Single(p=> p.Name=="Continental");
+        var vega = result.Projects.Single(p => p.Name == "VegaIT");
+        var continental = result.Projects.Single(p => p.Name == "Continental");
         Assert.That(vega.ClientName, Is.EqualTo("Aleksa"));
         Assert.That(continental.ClientName, Is.EqualTo("Marko"));
     }
@@ -54,7 +54,7 @@ public class GetAllProjectsHandlerTests
 
         Assert.That(result.Projects, Has.Count.EqualTo(2));
 
-        Assert.That(result.Projects.All(p => p.ClientName==string.Empty), Is.True);
+        Assert.That(result.Projects.All(p => p.ClientName == string.Empty), Is.True);
     }
     [Test]
     public async Task Handle_IncludeInactive()
@@ -72,8 +72,8 @@ public class GetAllProjectsHandlerTests
 
 public class GetAllProjectTestContext
 {
-    public Guid id1{get; }=Guid.NewGuid();
-    public Guid id2{get; }=Guid.NewGuid();
+    public Guid id1 { get; } = Guid.NewGuid();
+    public Guid id2 { get; } = Guid.NewGuid();
     public Mock<IProjectRepository> ProjectRepositoryMock { get; } = new();
     public Mock<IClientRepository> ClientRepositoryMock { get; } = new();
     public GetProjectsHandler Handler { get; }
@@ -112,17 +112,17 @@ public class GetAllProjectTestContext
     }
     public GetProjectsQuery CreateQuery(bool includeInactive)
     {
-        return new GetProjectsQuery(new GetProjectsRequest{IncludeInactive=includeInactive});
+        return new GetProjectsQuery(new GetProjectsRequest { IncludeInactive = includeInactive });
     }
 
-     public GetAllProjectTestContext WithClients()
+    public GetAllProjectTestContext WithClients()
     {
         ClientRepositoryMock
             .Setup(r => r.GetAllAsync())
             .ReturnsAsync(new List<ClientModel>
             {
                new(id1, "Aleksa", "Bulevar 1", "Novi Sad", "21000", Country.Serbia),
-               new(id2, "Marko", "Svetozara Corovica 11", "Novi Sad", "21000", Country.Austria) 
+               new(id2, "Marko", "Svetozara Corovica 11", "Novi Sad", "21000", Country.Austria)
 
 
             });
@@ -130,7 +130,7 @@ public class GetAllProjectTestContext
         return this;
     }
 
-      public GetAllProjectTestContext WithNoClients()
+    public GetAllProjectTestContext WithNoClients()
     {
         ClientRepositoryMock
             .Setup(r => r.GetAllAsync())

@@ -18,14 +18,14 @@ namespace TimeSheet.Application.Tests.TimeEntrys.Commands;
 [TestFixture]
 public class CreateTimeEntryHandlerTests
 {
-    private CreateTimeEntryTestContext context=null!;
+    private CreateTimeEntryTestContext context = null!;
 
     [SetUp]
     public void SetUp()
     {
-            context=new CreateTimeEntryTestContext();
+        context = new CreateTimeEntryTestContext();
     }
-       
+
     [Test]
     public async Task Handle_ValidCommand()
     {
@@ -57,13 +57,13 @@ public class CreateTimeEntryHandlerTests
                .WithMemberExisting();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.CreateValidCommand(),CancellationToken.None));    
-        
+            context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
+
         context.VerifyTimeEntryNotAdded();
     }
 
     [Test]
-     public async Task Handle_MemberNotFound()
+    public async Task Handle_MemberNotFound()
     {
         context.WithProjectExisting()
                .WithCategoryExisting()
@@ -71,13 +71,13 @@ public class CreateTimeEntryHandlerTests
                .WithMemberNotFound();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.CreateValidCommand(),CancellationToken.None));    
-        
+            context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
+
         context.VerifyTimeEntryNotAdded();
     }
 
     [Test]
-     public async Task Handle_CategoryNotFound()
+    public async Task Handle_CategoryNotFound()
     {
         context.WithProjectExisting()
                .WithCategoryNotFound()
@@ -85,13 +85,13 @@ public class CreateTimeEntryHandlerTests
                .WithMemberExisting();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.CreateValidCommand(),CancellationToken.None));    
-        
+            context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
+
         context.VerifyTimeEntryNotAdded();
     }
 
     [Test]
-     public async Task Handle_InvalidHours()
+    public async Task Handle_InvalidHours()
     {
         context.WithProjectExisting()
                .WithCategoryExisting()
@@ -99,8 +99,8 @@ public class CreateTimeEntryHandlerTests
                .WithMemberExisting();
 
         Assert.ThrowsAsync<DomainException>(() =>
-            context.Handler.Handle(context.CreateCommandWithHours(30),CancellationToken.None));    
-        
+            context.Handler.Handle(context.CreateCommandWithHours(30), CancellationToken.None));
+
         context.VerifyTimeEntryNotAdded();
     }
 
@@ -108,35 +108,35 @@ public class CreateTimeEntryHandlerTests
 
 }
 public class CreateTimeEntryTestContext
-{   
-    public const string ProjectName="Project";
-    public const string ClientName="Aleksa";
-    public const string CategoryName="Backend Dev";
-    public const double Hours=6;
-    public Guid categoryId{get; }=Guid.NewGuid();
-    public Guid projectId{get; }=Guid.NewGuid();
-    public Guid clinetId{get; }=Guid.NewGuid();
-    public Guid memberId{get; }=Guid.NewGuid();
+{
+    public const string ProjectName = "Project";
+    public const string ClientName = "Aleksa";
+    public const string CategoryName = "Backend Dev";
+    public const double Hours = 6;
+    public Guid categoryId { get; } = Guid.NewGuid();
+    public Guid projectId { get; } = Guid.NewGuid();
+    public Guid clinetId { get; } = Guid.NewGuid();
+    public Guid memberId { get; } = Guid.NewGuid();
 
     public Mock<ITimeEntryRepository> TimeEntryRepositoryMock { get; } = new();
     public Mock<IClientRepository> ClientRepositoryMock { get; } = new();
     public Mock<ITeamMemberRepository> TeamMemberRepositoryMock { get; } = new();
     public Mock<ICategoryRepository> CategoryRepositoryMock { get; } = new();
     public Mock<IProjectRepository> ProjectRepositoryMock { get; } = new();
-    public Mock<ICurrentUserService> CurrentUserServiceMock{get; }=new();
+    public Mock<ICurrentUserService> CurrentUserServiceMock { get; } = new();
     public CreateTimeEntryHandler Handler { get; }
 
     public CreateTimeEntryTestContext()
     {
         CurrentUserServiceMock
-            .Setup(s=>s.UserId)
+            .Setup(s => s.UserId)
             .Returns(memberId);
         Handler = new CreateTimeEntryHandler(TimeEntryRepositoryMock.Object,
         ProjectRepositoryMock.Object, ClientRepositoryMock.Object,
         CategoryRepositoryMock.Object, TeamMemberRepositoryMock.Object, CurrentUserServiceMock.Object);
     }
     public CreateTimeEntryCommand CreateValidCommand()
-    {   
+    {
         return CreateCommandWithHours(Hours);
     }
 
@@ -144,21 +144,21 @@ public class CreateTimeEntryTestContext
     {
         return new CreateTimeEntryCommand(new CreateTimeEntryRequest
         {
-           Date=new DateOnly(2026, 11, 25),
-           Hours=hours,
-           Overtime=0.5,
-           Description="Description",
-           ProjectId=projectId,
-           CategoryId=categoryId,
+            Date = new DateOnly(2026, 11, 25),
+            Hours = hours,
+            Overtime = 0.5,
+            Description = "Description",
+            ProjectId = projectId,
+            CategoryId = categoryId,
         });
     }
 
-  
+
     public CreateTimeEntryTestContext WithClientExisting()
     {
         ClientRepositoryMock
             .Setup(r => r.GetByIdAsync(clinetId))
-            .ReturnsAsync(new ClientModel(clinetId, ClientName, 
+            .ReturnsAsync(new ClientModel(clinetId, ClientName,
              "Bulevar", "Novi Sad", "21000", Country.Serbia));
         return this;
     }
@@ -175,7 +175,7 @@ public class CreateTimeEntryTestContext
     {
         TeamMemberRepositoryMock
             .Setup(r => r.GetByIdAsync(memberId))
-            .ReturnsAsync(new TeamMemberModel(memberId, "Aleksa", 
+            .ReturnsAsync(new TeamMemberModel(memberId, "Aleksa",
              "aleksa123", "aleksa.pele03@gmail.com",
              "hashed", 40, Role.Admin, MemberStatus.Active));
         return this;
@@ -192,30 +192,30 @@ public class CreateTimeEntryTestContext
     public CreateTimeEntryTestContext WithProjectExisting()
     {
         ProjectRepositoryMock
-            .Setup(r=> r.GetByIdAsync(projectId, false))
+            .Setup(r => r.GetByIdAsync(projectId, false))
             .ReturnsAsync(new ProjectModel(projectId, ProjectName, "Descripion", ProjectStatus.Active, clinetId, memberId));
         return this;
     }
-     public CreateTimeEntryTestContext WithProjectNotFound()
+    public CreateTimeEntryTestContext WithProjectNotFound()
     {
         ProjectRepositoryMock
-            .Setup(r=> r.GetByIdAsync(projectId, false))
+            .Setup(r => r.GetByIdAsync(projectId, false))
             .ReturnsAsync((ProjectModel?)null);
         return this;
     }
 
-    
+
     public CreateTimeEntryTestContext WithCategoryExisting()
     {
         CategoryRepositoryMock
-            .Setup(r=> r.GetByIdAsync(categoryId))
+            .Setup(r => r.GetByIdAsync(categoryId))
             .ReturnsAsync(new CategoryModel(categoryId, CategoryName));
         return this;
     }
-     public CreateTimeEntryTestContext WithCategoryNotFound()
+    public CreateTimeEntryTestContext WithCategoryNotFound()
     {
         CategoryRepositoryMock
-            .Setup(r=> r.GetByIdAsync(categoryId))
+            .Setup(r => r.GetByIdAsync(categoryId))
             .ReturnsAsync((CategoryModel?)null);
         return this;
     }

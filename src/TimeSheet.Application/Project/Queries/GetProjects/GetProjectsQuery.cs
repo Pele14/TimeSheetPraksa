@@ -5,4 +5,4 @@ using TimeSheet.Application.Responses.ProjectResponses;
 
 namespace TimeSheet.Application.Project.Queries.GetProjects;
 
-public record GetProjectsQuery(GetProjectsRequest Request): IRequest<ProjectsResponse>;
+public record GetProjectsQuery(GetProjectsRequest Request) : IRequest<ProjectsResponse>;

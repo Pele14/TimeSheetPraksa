@@ -18,11 +18,11 @@ public class ReportsController : ControllerBase
 
     public ReportsController(IMediator mediator)
     {
-        _mediator=mediator;
+        _mediator = mediator;
     }
 
     [HttpGet]
-    public async Task<ActionResult<ReportResponse>> Get([FromQuery]GetReportRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<ReportResponse>> Get([FromQuery] GetReportRequest request, CancellationToken cancellationToken)
     {
 
         return Ok(await _mediator.Send(new GetReportQuery(request), cancellationToken));
@@ -30,9 +30,9 @@ public class ReportsController : ControllerBase
     }
 
     [HttpGet("export")]
-    public async Task<IActionResult>Export([FromQuery]GetReportRequest request, [FromQuery] ExportFormat format, CancellationToken cancellationToken)
+    public async Task<IActionResult> Export([FromQuery] GetReportRequest request, [FromQuery] ExportFormat format, CancellationToken cancellationToken)
     {
-        var file=await _mediator.Send(new ExportReportQuery(request, format), cancellationToken);
+        var file = await _mediator.Send(new ExportReportQuery(request, format), cancellationToken);
         return File(file.Content, file.ContentType, file.FileName);
 
     }

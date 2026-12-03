@@ -33,7 +33,7 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
     {
-        var userid=Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userid = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         await AuthService.ChangePasswordAsync(userid, request);
 
         return NoContent();

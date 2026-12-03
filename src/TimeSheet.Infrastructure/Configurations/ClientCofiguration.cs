@@ -26,17 +26,17 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
             .IsRequired()
             .HasMaxLength(20);
 
-        builder.Property(c=> c.Country)
+        builder.Property(c => c.Country)
             .HasConversion<string>()
             .HasMaxLength(50);
-        
+
         builder.Property(c => c.CreatedAt)
             .IsRequired();
 
         builder.HasIndex(c => c.Name)
                .IsUnique()
                .HasFilter("IsDeleted = 0");
-               
+
         builder.HasQueryFilter(c => !c.IsDeleted);
 
     }

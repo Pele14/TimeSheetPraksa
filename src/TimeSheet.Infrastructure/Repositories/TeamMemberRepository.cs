@@ -40,7 +40,7 @@ public class TeamMemberRepository : ITeamMemberRepository
     public async Task AddAsync(TeamMemberModel teamMember)
     {
         var e = teamMember.MapToEntity();
-        var now  = DateTime.UtcNow;
+        var now = DateTime.UtcNow;
         await _context.Database.ExecuteSqlAsync($"""
             INSERT INTO TeamMembers
                 (Id, Name, Username, Email, PasswordHash, HoursPerWeek, Role, Status, IsDeleted, CreatedAt)
@@ -54,7 +54,7 @@ public class TeamMemberRepository : ITeamMemberRepository
         var e = teamMember.MapToEntity();
         var now = DateTime.UtcNow;
 
-        var rows= await _context.Database.ExecuteSqlAsync($"""
+        var rows = await _context.Database.ExecuteSqlAsync($"""
             UPDATE TeamMembers
             SET Name = {e.Name},
                 Username = {e.Username},
@@ -64,8 +64,8 @@ public class TeamMemberRepository : ITeamMemberRepository
                 Status = {e.Status.ToString()},
                 UpdatedAt = {now}
             WHERE Id = {e.Id} AND IsDeleted = 0
-        """);     
-          
+        """);
+
         if (rows == 0)
             throw new KeyNotFoundException($"Team member{teamMember.Id} doesnt exist.");
     }
@@ -81,9 +81,9 @@ public class TeamMemberRepository : ITeamMemberRepository
             Set IsDeleted = 1, DeletedAt = {now}
             WHERE Id = {id} AND IsDeleted = 0
         """);
-        if(rows == 0)
+        if (rows == 0)
             throw new KeyNotFoundException("Id doesnt exist");
-        
+
         await _context.Database.ExecuteSqlAsync($"""
             UPDATE TimeENtries
             SET IsDeleted = 1, DeletedAt = {now}
@@ -127,7 +127,7 @@ public class TeamMemberRepository : ITeamMemberRepository
             WHERE Id = {id} AND IsDeleted = 0
         """);
 
-        if(rows == 0)
+        if (rows == 0)
             throw new KeyNotFoundException("Team member is not found");
     }
 }

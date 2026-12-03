@@ -5,10 +5,10 @@ namespace TimeSheet.Application.Requests.AuthRequests;
 
 public class ChangePasswordRequest
 {
-    public required string CurrentPassword{get; set;}
-    
+    public required string CurrentPassword { get; set; }
+
     [MinLength(6)]
-    public required string NewPassword{get; set;}
+    public required string NewPassword { get; set; }
 
 
 }

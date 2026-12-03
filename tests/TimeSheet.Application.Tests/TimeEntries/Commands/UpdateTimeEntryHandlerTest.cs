@@ -19,21 +19,21 @@ namespace TimeSheet.Application.Tests.TimeEntrys.Commands;
 [TestFixture]
 public class UpdateTimeEntryHandlerTests
 {
-    private UpdateTimeEntryTestContext context=null!;
+    private UpdateTimeEntryTestContext context = null!;
 
     [SetUp]
     public void SetUp()
     {
-        context=new UpdateTimeEntryTestContext();
+        context = new UpdateTimeEntryTestContext();
     }
-       
+
     [Test]
     public async Task Handle_ValidCommand()
     {
         context.WithProjectExisting()
                .WithCategoryExisting()
                .WithTimeEntryExisting();
-        
+
         await context.Handler.Handle(context.UpdateValidCommand(), CancellationToken.None);
 
         var updated = context.UpdatedTimeEntry;
@@ -43,7 +43,7 @@ public class UpdateTimeEntryHandlerTests
         Assert.That(updated.ProjectId, Is.EqualTo(context.newProjectId));
         Assert.That(updated.CategoryId, Is.EqualTo(context.newCategoryId));
         Assert.That(updated.TeamMemberId, Is.EqualTo(context.memberId));
-           
+
     }
 
     [Test]
@@ -54,12 +54,12 @@ public class UpdateTimeEntryHandlerTests
                .WithProjectExisting();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.UpdateValidCommand(),CancellationToken.None));    
-        
+            context.Handler.Handle(context.UpdateValidCommand(), CancellationToken.None));
+
         context.VerifyTimeEntryNotUpdated();
     }
 
-      [Test]
+    [Test]
     public void Handle_NotOwner()
     {
         context.WithTimeEntryExisting()
@@ -72,7 +72,7 @@ public class UpdateTimeEntryHandlerTests
 
         context.VerifyTimeEntryNotUpdated();
     }
-   
+
     [Test]
     public async Task Handle_ProjectNotFound()
     {
@@ -81,34 +81,34 @@ public class UpdateTimeEntryHandlerTests
                .WithProjectNotFound();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.UpdateValidCommand(),CancellationToken.None));    
-        
+            context.Handler.Handle(context.UpdateValidCommand(), CancellationToken.None));
+
         context.VerifyTimeEntryNotUpdated();
     }
 
     [Test]
-     public async Task Handle_CategoryNotFound()
+    public async Task Handle_CategoryNotFound()
     {
         context.WithProjectExisting()
                .WithCategoryNotFound()
                .WithTimeEntryExisting();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.UpdateValidCommand(),CancellationToken.None));    
-        
+            context.Handler.Handle(context.UpdateValidCommand(), CancellationToken.None));
+
         context.VerifyTimeEntryNotUpdated();
     }
 
     [Test]
-     public async Task Handle_InvalidHours()
+    public async Task Handle_InvalidHours()
     {
         context.WithProjectExisting()
                .WithCategoryExisting()
                .WithTimeEntryExisting();
 
         Assert.ThrowsAsync<DomainException>(() =>
-            context.Handler.Handle(context.UpdateCommandWithHours(30),CancellationToken.None));    
-        
+            context.Handler.Handle(context.UpdateCommandWithHours(30), CancellationToken.None));
+
         context.VerifyTimeEntryNotUpdated();
     }
 
@@ -116,29 +116,29 @@ public class UpdateTimeEntryHandlerTests
 
 }
 public class UpdateTimeEntryTestContext
-{   
-    public const string NewDescription="Izmenjeno";
-    public const double Hours=6;
-    public Guid timeEntryId{get; }=Guid.NewGuid();
-    public Guid oldCategoryId{get; }=Guid.NewGuid();
-    public Guid oldProjectId{get; }=Guid.NewGuid();
-    public Guid newCategoryId{get; }=Guid.NewGuid();
-    public Guid newProjectId{get; }=Guid.NewGuid();
-    public Guid clinetId{get; }=Guid.NewGuid();
-    public Guid memberId{get; }=Guid.NewGuid();
+{
+    public const string NewDescription = "Izmenjeno";
+    public const double Hours = 6;
+    public Guid timeEntryId { get; } = Guid.NewGuid();
+    public Guid oldCategoryId { get; } = Guid.NewGuid();
+    public Guid oldProjectId { get; } = Guid.NewGuid();
+    public Guid newCategoryId { get; } = Guid.NewGuid();
+    public Guid newProjectId { get; } = Guid.NewGuid();
+    public Guid clinetId { get; } = Guid.NewGuid();
+    public Guid memberId { get; } = Guid.NewGuid();
 
     public Mock<ITimeEntryRepository> TimeEntryRepositoryMock { get; } = new();
     public Mock<ICategoryRepository> CategoryRepositoryMock { get; } = new();
     public Mock<IProjectRepository> ProjectRepositoryMock { get; } = new();
-    public Mock<ICurrentUserService> CurrentUserServiceMock{get;}=new();
+    public Mock<ICurrentUserService> CurrentUserServiceMock { get; } = new();
     public UpdateTimeEntryHandler Handler { get; }
-    public TimeEntryModel? UpdatedTimeEntry { get; private set;}
+    public TimeEntryModel? UpdatedTimeEntry { get; private set; }
     public UpdateTimeEntryTestContext()
     {
-        CurrentUserServiceMock.Setup(s=> s.UserId).Returns(memberId);
+        CurrentUserServiceMock.Setup(s => s.UserId).Returns(memberId);
         TimeEntryRepositoryMock
-            .Setup(r=>r.UpdateAsync(It.IsAny<TimeEntryModel>()))
-            .Callback<TimeEntryModel>(te=>UpdatedTimeEntry=te);
+            .Setup(r => r.UpdateAsync(It.IsAny<TimeEntryModel>()))
+            .Callback<TimeEntryModel>(te => UpdatedTimeEntry = te);
 
         Handler = new UpdateTimeEntryHandler(TimeEntryRepositoryMock.Object,
         ProjectRepositoryMock.Object,
@@ -146,7 +146,7 @@ public class UpdateTimeEntryTestContext
         CurrentUserServiceMock.Object);
     }
     public UpdateTimeEntryCommand UpdateValidCommand()
-    {   
+    {
         return UpdateCommandWithHours(Hours);
     }
 
@@ -154,21 +154,21 @@ public class UpdateTimeEntryTestContext
     {
         return new UpdateTimeEntryCommand(timeEntryId, new UpdateTimeEntryRequest
         {
-           Date=new DateOnly(2026, 11, 25),
-           Hours=hours,
-           Overtime=0.5,
-           Description=NewDescription,
-           ProjectId=newProjectId,
-           CategoryId=newCategoryId,
+            Date = new DateOnly(2026, 11, 25),
+            Hours = hours,
+            Overtime = 0.5,
+            Description = NewDescription,
+            ProjectId = newProjectId,
+            CategoryId = newCategoryId,
         });
     }
 
-  
+
     public UpdateTimeEntryTestContext WithTimeEntryExisting()
     {
         TimeEntryRepositoryMock
             .Setup(r => r.GetByIdAsync(timeEntryId))
-            .ReturnsAsync(new TimeEntryModel(timeEntryId, new DateOnly(2026, 11, 25), 7.5, 0.5, "Staro", 
+            .ReturnsAsync(new TimeEntryModel(timeEntryId, new DateOnly(2026, 11, 25), 7.5, 0.5, "Staro",
              project: oldProjectId,
              category: oldCategoryId,
              teammember: memberId));
@@ -183,19 +183,19 @@ public class UpdateTimeEntryTestContext
         return this;
     }
 
-    
+
 
     public UpdateTimeEntryTestContext WithProjectExisting()
     {
         ProjectRepositoryMock
-            .Setup(r=> r.GetByIdAsync(newProjectId, false))
+            .Setup(r => r.GetByIdAsync(newProjectId, false))
             .ReturnsAsync(new ProjectModel(newProjectId, "ProjectName", "Descripion", ProjectStatus.Active, clinetId, memberId));
         return this;
     }
     public UpdateTimeEntryTestContext WithProjectNotFound()
     {
         ProjectRepositoryMock
-            .Setup(r=> r.GetByIdAsync(newProjectId, false))
+            .Setup(r => r.GetByIdAsync(newProjectId, false))
             .ReturnsAsync((ProjectModel?)null);
         return this;
     }
@@ -206,18 +206,18 @@ public class UpdateTimeEntryTestContext
             .Returns(Guid.NewGuid());
         return this;
     }
-    
+
     public UpdateTimeEntryTestContext WithCategoryExisting()
     {
         CategoryRepositoryMock
-            .Setup(r=> r.GetByIdAsync(newCategoryId))
+            .Setup(r => r.GetByIdAsync(newCategoryId))
             .ReturnsAsync(new CategoryModel(newCategoryId, "Design"));
         return this;
     }
     public UpdateTimeEntryTestContext WithCategoryNotFound()
     {
         CategoryRepositoryMock
-            .Setup(r=> r.GetByIdAsync(newCategoryId))
+            .Setup(r => r.GetByIdAsync(newCategoryId))
             .ReturnsAsync((CategoryModel?)null);
         return this;
     }

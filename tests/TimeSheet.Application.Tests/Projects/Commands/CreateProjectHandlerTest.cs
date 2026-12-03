@@ -17,15 +17,15 @@ namespace TimeSheet.Application.Tests.Projects.Commands;
 [TestFixture]
 public class CreateProjectHandlerTests
 {
-    private CreateProjectTestContext context=null!;
+    private CreateProjectTestContext context = null!;
 
     [SetUp]
     public void SetUp()
     {
-            context=new CreateProjectTestContext();
+        context = new CreateProjectTestContext();
     }
-    
-    [Test]   
+
+    [Test]
     public void Handle_NamelAlreadyExists()
     {
         context.WithNameTaken()
@@ -37,7 +37,7 @@ public class CreateProjectHandlerTests
 
         context.VerifyProjectNotAdded();
     }
-    
+
     [Test]
     public async Task Handle_ValidCommand()
     {
@@ -67,13 +67,13 @@ public class CreateProjectHandlerTests
             .WithLeadExisting();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.CreateValidCommand(),CancellationToken.None));    
-        
+            context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
+
         context.VerifyProjectNotAdded();
     }
 
     [Test]
-     public async Task Handle_LeadNotFound()
+    public async Task Handle_LeadNotFound()
     {
         context
             .WithNameAvailable()
@@ -81,8 +81,8 @@ public class CreateProjectHandlerTests
             .WithLeadNotFound();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.CreateValidCommand(),CancellationToken.None));    
-        
+            context.Handler.Handle(context.CreateValidCommand(), CancellationToken.None));
+
         context.VerifyProjectNotAdded();
     }
 
@@ -90,9 +90,9 @@ public class CreateProjectHandlerTests
 public class CreateProjectTestContext
 {
     public const string Name = "VegaIT";
-    public const string ClientName="Nina Media";
-    public Guid clinetId{get; }=Guid.NewGuid();
-    public Guid leadId{get; }=Guid.NewGuid();
+    public const string ClientName = "Nina Media";
+    public Guid clinetId { get; } = Guid.NewGuid();
+    public Guid leadId { get; } = Guid.NewGuid();
 
     public Mock<IProjectRepository> ProjectRepositoryMock { get; } = new();
     public Mock<IClientRepository> ClientRepositoryMock { get; } = new();
@@ -110,9 +110,9 @@ public class CreateProjectTestContext
         return new CreateProjectCommand(new CreateProjectRequest
         {
             Name = Name,
-            Description="New project",
-            ClientId=clinetId,
-            LeadID=leadId
+            Description = "New project",
+            ClientId = clinetId,
+            LeadID = leadId
         });
     }
 
@@ -138,7 +138,7 @@ public class CreateProjectTestContext
     {
         ClientRepositoryMock
             .Setup(r => r.GetByIdAsync(clinetId))
-            .ReturnsAsync(new ClientModel(clinetId, ClientName, 
+            .ReturnsAsync(new ClientModel(clinetId, ClientName,
              "Bulevar", "Novi Sad", "21000", Country.Serbia));
         return this;
     }
@@ -155,7 +155,7 @@ public class CreateProjectTestContext
     {
         TeamMemberRepositoryMock
             .Setup(r => r.GetByIdAsync(leadId))
-            .ReturnsAsync(new TeamMemberModel(leadId, "Aleksa", 
+            .ReturnsAsync(new TeamMemberModel(leadId, "Aleksa",
              "aleksa123", "aleksa.pele03@gmail.com",
              "hashed", 40, Role.Admin, MemberStatus.Active));
         return this;

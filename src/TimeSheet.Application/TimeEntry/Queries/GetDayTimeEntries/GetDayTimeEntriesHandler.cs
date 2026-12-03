@@ -7,7 +7,7 @@ namespace TimeSheet.Application.TimeEntry.Queries.GetDayTimeEntries;
 
 
 
-public class GetDayTimeEntriesHandler: IRequestHandler<GetDayTimeEntriesQuery, DayTimeEntriesResponse>
+public class GetDayTimeEntriesHandler : IRequestHandler<GetDayTimeEntriesQuery, DayTimeEntriesResponse>
 {
     private readonly ITimeEntryRepository TimeEntryRepository;
     private readonly IProjectRepository ProjectRepository;
@@ -22,34 +22,34 @@ public class GetDayTimeEntriesHandler: IRequestHandler<GetDayTimeEntriesQuery, D
         ICategoryRepository categoryRepository,
         ICurrentUserService currentUserService)
     {
-        TimeEntryRepository=timeEntryRepository;
-        ProjectRepository=projectRepository;
-        ClientRepository=clientRepository;
-        CategoryRepository=categoryRepository;
-        CurrentUserService=currentUserService;
+        TimeEntryRepository = timeEntryRepository;
+        ProjectRepository = projectRepository;
+        ClientRepository = clientRepository;
+        CategoryRepository = categoryRepository;
+        CurrentUserService = currentUserService;
 
     }
 
     public async Task<DayTimeEntriesResponse> Handle(GetDayTimeEntriesQuery request, CancellationToken cancellationToken)
     {
-        var entries=await TimeEntryRepository.GetByMemberAndDateRangeAsync(CurrentUserService.UserId, request.Date, request.Date);
-        var projects=(await ProjectRepository.GetAllAsync(includeInactive: true)).ToDictionary(p=>p.Id);
-        var clients=(await ClientRepository.GetAllAsync()).ToDictionary(c=>c.Id);
-        var categories=(await CategoryRepository.GetAllAsync()).ToDictionary(c=> c.Id);
+        var entries = await TimeEntryRepository.GetByMemberAndDateRangeAsync(CurrentUserService.UserId, request.Date, request.Date);
+        var projects = (await ProjectRepository.GetAllAsync(includeInactive: true)).ToDictionary(p => p.Id);
+        var clients = (await ClientRepository.GetAllAsync()).ToDictionary(c => c.Id);
+        var categories = (await CategoryRepository.GetAllAsync()).ToDictionary(c => c.Id);
 
-        var responses=entries
-                .Select(entry=>
+        var responses = entries
+                .Select(entry =>
                 {
-                    var project=projects[entry.ProjectId];
+                    var project = projects[entry.ProjectId];
                     return entry.ToResponse(project, clients[project.ClientId], categories[entry.CategoryId]);
 
                 })
                 .ToList();
         return new DayTimeEntriesResponse
         {
-            Date=request.Date,
-            TotalHours=entries.Sum(e=>e.Hours + (e.Overtime ?? 0)),
-            TimeEntries=responses
+            Date = request.Date,
+            TotalHours = entries.Sum(e => e.Hours + (e.Overtime ?? 0)),
+            TimeEntries = responses
         };
     }
 }

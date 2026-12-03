@@ -13,33 +13,33 @@ public class GetTimeEntriesSummaryHandler : IRequestHandler<GetTimeEntriesSummar
 
     public GetTimeEntriesSummaryHandler(ITimeEntryRepository timeEntryRepository, ICurrentUserService currentUserService)
     {
-        TimeEntryRepository=timeEntryRepository;
-        CurrentUserService=currentUserService;
+        TimeEntryRepository = timeEntryRepository;
+        CurrentUserService = currentUserService;
 
     }
     public async Task<MonthTimeEntriesResponse> Handle(GetTimeEntriesSummaryQuery query, CancellationToken cancellationToken)
     {
-        var request=query.Request;
+        var request = query.Request;
 
-        var entries=await TimeEntryRepository.GetByMemberAndDateRangeAsync(CurrentUserService.UserId, request.From, request.To);
+        var entries = await TimeEntryRepository.GetByMemberAndDateRangeAsync(CurrentUserService.UserId, request.From, request.To);
 
-        var hoursByDay=entries
-                .GroupBy(e=> e.Date)
-                .ToDictionary(g=> g.Key, g=>g.Sum(e=>e.Hours +(e.Overtime?? 0)));
-        var days=new List<DaySummaryResponse>();
-        for(var day=request.From; day<=request.To; day=day.AddDays(1))
+        var hoursByDay = entries
+                .GroupBy(e => e.Date)
+                .ToDictionary(g => g.Key, g => g.Sum(e => e.Hours + (e.Overtime ?? 0)));
+        var days = new List<DaySummaryResponse>();
+        for (var day = request.From; day <= request.To; day = day.AddDays(1))
         {
             days.Add(new DaySummaryResponse
             {
-                Date=day,
-                TotalHours=hoursByDay.GetValueOrDefault(day, 0)   
+                Date = day,
+                TotalHours = hoursByDay.GetValueOrDefault(day, 0)
 
             });
         }
         return new MonthTimeEntriesResponse
         {
-            TotalHours=days.Sum(d=>d.TotalHours),
-            Days=days
+            TotalHours = days.Sum(d => d.TotalHours),
+            Days = days
 
         };
     }

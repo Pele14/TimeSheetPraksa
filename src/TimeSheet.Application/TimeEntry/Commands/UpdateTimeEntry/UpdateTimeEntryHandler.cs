@@ -16,7 +16,7 @@ public class UpdateTimeEntryHandler : IRequestHandler<UpdateTimeEntryCommand>
     private readonly IProjectRepository ProjectRepository;
     private readonly ICategoryRepository CategoryRepository;
     private readonly ICurrentUserService CurrentUserService;
-   
+
 
     public UpdateTimeEntryHandler(
         ITimeEntryRepository timeEntryRepository,
@@ -25,22 +25,22 @@ public class UpdateTimeEntryHandler : IRequestHandler<UpdateTimeEntryCommand>
         ICurrentUserService currentUserService)
     {
         TimeEntryRepository = timeEntryRepository;
-        ProjectRepository=projectRepository;
-        CategoryRepository=categoryRepository;
-        CurrentUserService=currentUserService;
+        ProjectRepository = projectRepository;
+        CategoryRepository = categoryRepository;
+        CurrentUserService = currentUserService;
     }
 
 
     public async Task Handle(UpdateTimeEntryCommand command, CancellationToken cancellationToken)
     {
         var request = command.Request;
-        var timeEntry=await TimeEntryRepository.GetByIdAsync(command.Id)
+        var timeEntry = await TimeEntryRepository.GetByIdAsync(command.Id)
                     ?? throw new NotFoundException("Time entry not found");
-        if(timeEntry.TeamMemberId!= CurrentUserService.UserId)
-                throw new ForbiddenException("You can only modify your own entries");
-        _=await ProjectRepository.GetByIdAsync(request.ProjectId)
+        if (timeEntry.TeamMemberId != CurrentUserService.UserId)
+            throw new ForbiddenException("You can only modify your own entries");
+        _ = await ProjectRepository.GetByIdAsync(request.ProjectId)
                     ?? throw new NotFoundException("Project not found");
-        _=await CategoryRepository.GetByIdAsync(request.CategoryId)
+        _ = await CategoryRepository.GetByIdAsync(request.CategoryId)
                     ?? throw new NotFoundException("TeamMember not found");
 
         timeEntry.Update
@@ -51,8 +51,8 @@ public class UpdateTimeEntryHandler : IRequestHandler<UpdateTimeEntryCommand>
             request.Description,
             categoryId: request.CategoryId,
             projectId: request.ProjectId);
-        
-        
+
+
         await TimeEntryRepository.UpdateAsync(timeEntry);
     }
 }

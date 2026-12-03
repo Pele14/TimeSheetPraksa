@@ -84,7 +84,7 @@ public class DeleteProjectTestContext
 
     public void VerifyProjectNotDeleted()
     {
-        ProjectRepositoryMock.Verify(r=>r.DeleteAsync(It.IsAny<Guid>()), Times.Never);
+        ProjectRepositoryMock.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Never);
 
     }
 }

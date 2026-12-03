@@ -18,15 +18,15 @@ namespace TimeSheet.Application.Tests.Projects.Commands;
 [TestFixture]
 public class UpdateProjectHandlerTests
 {
-    private UpdateProjectTestContext context=null!;
+    private UpdateProjectTestContext context = null!;
 
     [SetUp]
     public void SetUp()
     {
-            context=new UpdateProjectTestContext();
+        context = new UpdateProjectTestContext();
     }
-    
-    [Test]   
+
+    [Test]
     public void Handle_ProjectNotFound()
     {
         context.WithProjectNotFound()
@@ -38,7 +38,7 @@ public class UpdateProjectHandlerTests
 
         context.VerifyProjectNotUpdated();
     }
-    
+
 
     [Test]
     public void Handle_NewNameTakenByAnotherProject_ThrowsConflictException()
@@ -80,15 +80,15 @@ public class UpdateProjectHandlerTests
 
         await context.Handler.Handle(context.UpdateValidCommand(UpdateProjectTestContext.NewName), CancellationToken.None);
 
-        context.ProjectRepositoryMock.Verify(r => r.UpdateAsync(It.Is<ProjectModel>( p=>
-            p.Id==context.ProjectId &&
-            p.Name==UpdateProjectTestContext.NewName &&
-            p.Description=="Nova verzija" &&
-            p.ProjectStatus==ProjectStatus.Archived &&
-            p.ClientId== context.NewClinetId &&
-            p.TeamMemberId==context.NewLeadId ))
-        
-        
+        context.ProjectRepositoryMock.Verify(r => r.UpdateAsync(It.Is<ProjectModel>(p =>
+            p.Id == context.ProjectId &&
+            p.Name == UpdateProjectTestContext.NewName &&
+            p.Description == "Nova verzija" &&
+            p.ProjectStatus == ProjectStatus.Archived &&
+            p.ClientId == context.NewClinetId &&
+            p.TeamMemberId == context.NewLeadId))
+
+
             , Times.Once);
     }
 
@@ -103,13 +103,13 @@ public class UpdateProjectHandlerTests
             .WithLeadExisting();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.UpdateValidCommand(UpdateProjectTestContext.NewName),CancellationToken.None));    
-        
+            context.Handler.Handle(context.UpdateValidCommand(UpdateProjectTestContext.NewName), CancellationToken.None));
+
         context.VerifyProjectNotUpdated();
     }
 
     [Test]
-     public async Task Handle_LeadNotFound()
+    public async Task Handle_LeadNotFound()
     {
         context
             .WithProjectExisting()
@@ -118,8 +118,8 @@ public class UpdateProjectHandlerTests
             .WithLeadNotFound();
 
         Assert.ThrowsAsync<NotFoundException>(() =>
-            context.Handler.Handle(context.UpdateValidCommand(UpdateProjectTestContext.NewName),CancellationToken.None));    
-        
+            context.Handler.Handle(context.UpdateValidCommand(UpdateProjectTestContext.NewName), CancellationToken.None));
+
         context.VerifyProjectNotUpdated();
     }
 
@@ -127,10 +127,10 @@ public class UpdateProjectHandlerTests
 public class UpdateProjectTestContext
 {
     public const string ExistingName = "VegaIT";
-    public const string NewName="Nina Media";
-    public Guid ProjectId{get; }=Guid.NewGuid();
-    public Guid NewClinetId{get; }=Guid.NewGuid();
-    public Guid NewLeadId{get; }=Guid.NewGuid();
+    public const string NewName = "Nina Media";
+    public Guid ProjectId { get; } = Guid.NewGuid();
+    public Guid NewClinetId { get; } = Guid.NewGuid();
+    public Guid NewLeadId { get; } = Guid.NewGuid();
 
     public Mock<IProjectRepository> ProjectRepositoryMock { get; } = new();
     public Mock<IClientRepository> ClientRepositoryMock { get; } = new();
@@ -148,16 +148,16 @@ public class UpdateProjectTestContext
         return new UpdateProjectCommand(ProjectId, new UpdateProjectRequest
         {
             Name = name,
-            Description="Nova verzija",
-            Status=ProjectStatus.Archived,
-            ClientId=NewClinetId,
-            LeadID=NewLeadId
+            Description = "Nova verzija",
+            Status = ProjectStatus.Archived,
+            ClientId = NewClinetId,
+            LeadID = NewLeadId
         });
     }
     public UpdateProjectTestContext WithProjectExisting()
     {
         ProjectRepositoryMock
-            .Setup(r=>r.GetByIdAsync(ProjectId, true))
+            .Setup(r => r.GetByIdAsync(ProjectId, true))
             .ReturnsAsync(new ProjectModel(
                 ProjectId, ExistingName, "stari opis", ProjectStatus.Active,
                 Guid.NewGuid(), Guid.NewGuid()
@@ -168,7 +168,7 @@ public class UpdateProjectTestContext
     public UpdateProjectTestContext WithProjectNotFound()
     {
         ProjectRepositoryMock
-            .Setup(r=>r.GetByIdAsync(ProjectId, true))
+            .Setup(r => r.GetByIdAsync(ProjectId, true))
             .ReturnsAsync((ProjectModel?)null);
         return this;
     }
@@ -195,7 +195,7 @@ public class UpdateProjectTestContext
     {
         ClientRepositoryMock
             .Setup(r => r.GetByIdAsync(NewClinetId))
-            .ReturnsAsync(new ClientModel(NewClinetId, NewName, 
+            .ReturnsAsync(new ClientModel(NewClinetId, NewName,
              "Bulevar", "Novi Sad", "21000", Country.Serbia));
         return this;
     }
@@ -212,7 +212,7 @@ public class UpdateProjectTestContext
     {
         TeamMemberRepositoryMock
             .Setup(r => r.GetByIdAsync(NewLeadId))
-            .ReturnsAsync(new TeamMemberModel(NewLeadId, "Aleksa", 
+            .ReturnsAsync(new TeamMemberModel(NewLeadId, "Aleksa",
              "aleksa123", "aleksa.pele03@gmail.com",
              "hashed", 40, Role.Admin, MemberStatus.Active));
         return this;

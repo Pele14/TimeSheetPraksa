@@ -44,10 +44,10 @@ public class DataSeeder
 
     public async Task SeedCategoriesAsync()
     {
-        var exists=await Db.Categories
+        var exists = await Db.Categories
                 .IgnoreQueryFilters()
                 .AnyAsync();
-        if(exists)
+        if (exists)
             return;
 
         var names = new[]
@@ -59,12 +59,12 @@ public class DataSeeder
             "Meeting",
             "Project Management"
         };
-        foreach(var name in names)
+        foreach (var name in names)
         {
             Db.Categories.Add(new Category
             {
-                Id=Guid.NewGuid(),
-                Name=name
+                Id = Guid.NewGuid(),
+                Name = name
 
 
             });

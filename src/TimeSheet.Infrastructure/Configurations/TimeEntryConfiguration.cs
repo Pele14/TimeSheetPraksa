@@ -28,7 +28,7 @@ namespace TimeSheet.Infrastructure.Configurations
 
             builder.Property(te => te.CreatedAt)
                 .IsRequired();
-            
+
             builder.HasOne(te => te.Project)
                 .WithMany(p => p.TimeEntries)
                 .HasForeignKey(te => te.ProjectId)
@@ -45,7 +45,7 @@ namespace TimeSheet.Infrastructure.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(te => new { te.TeamMemberId, te.Date });
-            
+
             builder.HasQueryFilter(te => !te.IsDeleted);
 
 

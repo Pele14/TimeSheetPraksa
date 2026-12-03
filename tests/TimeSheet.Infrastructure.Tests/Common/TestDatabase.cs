@@ -7,21 +7,21 @@ using TimeSheet.Infrastructure.Persistence;
 
 namespace TimeSheet.Infrastructure.Tests.Common;
 
-public class TestDatabase: IDisposable
+public class TestDatabase : IDisposable
 {
     private readonly SqliteConnection connection;
     private readonly DbContextOptions<AppDbContext> options;
 
     public TestDatabase()
     {
-        connection=new SqliteConnection("DataSource=:memory:");
+        connection = new SqliteConnection("DataSource=:memory:");
         connection.Open();
 
-        options=new DbContextOptionsBuilder<AppDbContext>()
+        options = new DbContextOptionsBuilder<AppDbContext>()
                 .UseSqlite(connection)
                 .Options;
 
-        using var context=CreateContext();
+        using var context = CreateContext();
         context.Database.EnsureCreated();
 
     }

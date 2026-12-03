@@ -75,9 +75,9 @@ public class UpdateClientHandlerTests
             m.Id == context.ClientId &&
             m.Name == UpdateClientTestContext.NewName &&
             m.Address == "Svetozara Corovica 11" &&
-            m.City=="Beograd" &&
-            m.Zip=="11000" &&
-            m.Country==Country.Croatia)),
+            m.City == "Beograd" &&
+            m.Zip == "11000" &&
+            m.Country == Country.Croatia)),
             Times.Once);
     }
 }
@@ -85,7 +85,7 @@ public class UpdateClientHandlerTests
 public class UpdateClientTestContext
 {
     public const string ExistingName = "VegaIT";
-    public const string NewName="Continental";
+    public const string NewName = "Continental";
 
     public Guid ClientId { get; } = Guid.NewGuid();
 
@@ -102,10 +102,10 @@ public class UpdateClientTestContext
         return new UpdateClientCommand(ClientId, new UpdateClientRequest
         {
             Name = name,
-            Address="Svetozara Corovica 11",
-            City="Beograd",
-            Zip="11000",
-            country=Country.Croatia
+            Address = "Svetozara Corovica 11",
+            City = "Beograd",
+            Zip = "11000",
+            country = Country.Croatia
         });
     }
 

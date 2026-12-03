@@ -30,7 +30,7 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
 
         builder.HasOne(p => p.Client)
             .WithMany(c => c.Projects)
-            .HasForeignKey(p=>p.ClientId)
+            .HasForeignKey(p => p.ClientId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(p => p.TeamMember)
@@ -39,7 +39,7 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasQueryFilter(ProjectFilters.SoftDelete, p => !p.IsDeleted);
-        builder.HasQueryFilter(ProjectFilters.ActiveOnly, p=> p.ProjectStatus==ProjectStatus.Active);
+        builder.HasQueryFilter(ProjectFilters.ActiveOnly, p => p.ProjectStatus == ProjectStatus.Active);
 
     }
 }

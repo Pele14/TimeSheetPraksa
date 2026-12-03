@@ -14,21 +14,21 @@ public class UpdateProjectHandler : IRequestHandler<UpdateProjectCommand>
     public UpdateProjectHandler(IProjectRepository projectRepository, IClientRepository clientRepository, ITeamMemberRepository teamMemberRepository)
     {
         ProjectRepository = projectRepository;
-        ClientRepository= clientRepository;
-        TeamMemberRepository= teamMemberRepository;
+        ClientRepository = clientRepository;
+        TeamMemberRepository = teamMemberRepository;
     }
 
     public async Task Handle(UpdateProjectCommand command, CancellationToken cancellationToken)
     {
-        var request=command.Request;
+        var request = command.Request;
         var entity = await ProjectRepository.GetByIdAsync(command.id, includeInactive: true) ??
             throw new NotFoundException("Project doesnt exist");
-        var namechanged=!string.Equals(entity.Name, request.Name.Trim(), StringComparison.OrdinalIgnoreCase);
+        var namechanged = !string.Equals(entity.Name, request.Name.Trim(), StringComparison.OrdinalIgnoreCase);
         if (namechanged && await ProjectRepository.ExistsByNameAsync(request.Name))
             throw new ConflictException("Project name is already in use");
-        _= await ClientRepository.GetByIdAsync(request.ClientId)??
+        _ = await ClientRepository.GetByIdAsync(request.ClientId) ??
             throw new NotFoundException("Client doesnt exist");
-        _= await TeamMemberRepository.GetByIdAsync(request.LeadID)??
+        _ = await TeamMemberRepository.GetByIdAsync(request.LeadID) ??
             throw new NotFoundException("Lead doesnt exist");
 
         entity.Update(request.Name, request.Description, request.Status, request.ClientId, request.LeadID);

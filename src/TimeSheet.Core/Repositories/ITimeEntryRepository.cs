@@ -4,7 +4,7 @@ namespace TimeSheet.Core.Repositories;
 
 public interface ITimeEntryRepository
 {
-    Task<TimeEntryModel?>GetByIdAsync(Guid id);
+    Task<TimeEntryModel?> GetByIdAsync(Guid id);
 
     Task AddAsync(TimeEntryModel timeEntry);
     Task UpdateAsync(TimeEntryModel timeEntry);

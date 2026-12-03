@@ -38,7 +38,7 @@ public class ClientController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles =Roles.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<ClientResponse>> Create(CreateClientRequest request, CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(new CreateClientCommand(request), cancellationToken);
@@ -46,7 +46,7 @@ public class ClientController : ControllerBase
 
     }
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles =Roles.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeleteClientCommand(id), cancellationToken);
@@ -55,7 +55,7 @@ public class ClientController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles =Roles.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> Update(Guid id, UpdateClientRequest request, CancellationToken cancellationToken)
     {
         await Mediator.Send(new UpdateClientCommand(id, request), cancellationToken);

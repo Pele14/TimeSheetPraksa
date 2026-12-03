@@ -22,7 +22,7 @@ public class GetClientsHandler : IRequestHandler<GetClientsQuery, ClientsRespons
 
         return new ClientsResponse
         {
-           Clients= members.Select(m => m.ToResponse()).ToList()
+            Clients = members.Select(m => m.ToResponse()).ToList()
 
 
         };

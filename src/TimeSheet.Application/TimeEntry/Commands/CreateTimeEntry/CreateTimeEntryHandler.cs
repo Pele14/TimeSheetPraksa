@@ -27,30 +27,30 @@ public class CreateTimeEntryHandler : IRequestHandler<CreateTimeEntryCommand, Ti
         ICurrentUserService currentUserService)
     {
         TimeEntryRepository = timeEntryRepository;
-        ProjectRepository=projectRepository;
-        ClientRepository=clientRepository;
-        CategoryRepository=categoryRepository;
-        TeamMemberRepository=teamMemberRepository;
-        CurrentUserService=currentUserService;
+        ProjectRepository = projectRepository;
+        ClientRepository = clientRepository;
+        CategoryRepository = categoryRepository;
+        TeamMemberRepository = teamMemberRepository;
+        CurrentUserService = currentUserService;
 
     }
 
 
     public async Task<TimeEntryResponse> Handle(CreateTimeEntryCommand command, CancellationToken cancellationToken)
     {
-        var userId=CurrentUserService.UserId;
+        var userId = CurrentUserService.UserId;
         var request = command.Request;
-        var project=await ProjectRepository.GetByIdAsync(request.ProjectId)
+        var project = await ProjectRepository.GetByIdAsync(request.ProjectId)
                     ?? throw new NotFoundException("Project not found");
-        var category=await CategoryRepository.GetByIdAsync(request.CategoryId)
+        var category = await CategoryRepository.GetByIdAsync(request.CategoryId)
                     ?? throw new NotFoundException("Category not found");
-        _=await TeamMemberRepository.GetByIdAsync(userId)
+        _ = await TeamMemberRepository.GetByIdAsync(userId)
                     ?? throw new NotFoundException("TeamMember not found");
-        var client=await ClientRepository.GetByIdAsync(project.ClientId)
+        var client = await ClientRepository.GetByIdAsync(project.ClientId)
                     ?? throw new NotFoundException("Project not found");
-        
 
-        var timeEntry=new TimeEntryModel
+
+        var timeEntry = new TimeEntryModel
         (
             Guid.NewGuid(),
             request.Date,

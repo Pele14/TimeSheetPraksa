@@ -18,7 +18,7 @@ public class TimeEntryModel
     {
         Validate(date, hours, overtime, project, category);
 
-        if(teammember==Guid.Empty)
+        if (teammember == Guid.Empty)
             throw new DomainException("Team member is required");
 
         Id = id;
@@ -36,29 +36,29 @@ public class TimeEntryModel
     {
         Validate(date, hours, overtime, projectId, categoryId);
 
-        Date=date;
-        Hours=hours;
-        Overtime=overtime;
-        Description=description?.Trim();
-        ProjectId=projectId;
-        CategoryId=categoryId;
+        Date = date;
+        Hours = hours;
+        Overtime = overtime;
+        Description = description?.Trim();
+        ProjectId = projectId;
+        CategoryId = categoryId;
     }
 
 
 
     private static void Validate(DateOnly date, double hours, double? overtime, Guid projectId, Guid categoryId)
     {
-        if(date==default)
+        if (date == default)
             throw new DomainException("Date is required");
-        if(hours<=0 || hours>24)
+        if (hours <= 0 || hours > 24)
             throw new DomainException("Hours must be between 0 and 24");
-        if(overtime is<0)
+        if (overtime is < 0)
             throw new DomainException("Overtime cannot be negative.");
-        if(hours + (overtime ?? 0)>24)
+        if (hours + (overtime ?? 0) > 24)
             throw new DomainException("Total time cannot exceed 24 hours");
-        if(projectId==Guid.Empty)
+        if (projectId == Guid.Empty)
             throw new DomainException("Project is required");
-        if(categoryId==Guid.Empty)
+        if (categoryId == Guid.Empty)
             throw new DomainException("Category is required");
     }
 }

@@ -75,9 +75,9 @@ public class LoginServiceTests
     {
         context.WithInactiveMember();
 
-        Assert.ThrowsAsync<ForbiddenException>(()=>
+        Assert.ThrowsAsync<ForbiddenException>(() =>
             context.AuthService.LoginAsync(context.CreateLoginRequest()));
-        
+
         context.VerifyTokenNotGenerated();
 
     }
@@ -154,11 +154,11 @@ public class LoginServiceTestContext
     public LoginServiceTestContext WithInactiveMember()
     {
         RepositoryMock
-            .Setup(r=> r.GetByEmailAsync(Email))
+            .Setup(r => r.GetByEmailAsync(Email))
             .ReturnsAsync(new TeamMemberModel(Guid.NewGuid(), "Aleksa", "aleksa", Email, PasswordHash, 40, Role.User, MemberStatus.Inactive));
 
         PasswordHasherMock
-            .Setup(h=> h.Verify(Password, PasswordHash))
+            .Setup(h => h.Verify(Password, PasswordHash))
             .Returns(true);
 
         return this;

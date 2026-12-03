@@ -17,15 +17,15 @@ namespace TimeSheet.Application.Tests.Clients.Commands;
 [TestFixture]
 public class CreateClientHandlerTests
 {
-    private CreateClientTestContext context=null!;
+    private CreateClientTestContext context = null!;
 
     [SetUp]
     public void SetUp()
     {
-            context=new CreateClientTestContext();
+        context = new CreateClientTestContext();
     }
-    
-    [Test]   
+
+    [Test]
     public void Handle_NamelAlreadyExists()
     {
         context.WithNameTaken();
@@ -35,7 +35,7 @@ public class CreateClientHandlerTests
 
         context.RepositoryMock.Verify(r => r.AddAsync(It.IsAny<ClientModel>()), Times.Never);
     }
-    
+
     [Test]
     public async Task Handle_ValidCommand()
     {
@@ -70,10 +70,10 @@ public class CreateClientTestContext
         return new CreateClientCommand(new CreateClientRequest
         {
             Name = Name,
-            Address="Bulevar Oslobodjenja 1",
-            City="Novi Sad",
-            Zip="21000",
-            Country=Country.Serbia
+            Address = "Bulevar Oslobodjenja 1",
+            City = "Novi Sad",
+            Zip = "21000",
+            Country = Country.Serbia
         });
     }
 

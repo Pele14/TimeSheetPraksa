@@ -21,8 +21,8 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, Projec
     public CreateProjectHandler(IProjectRepository projectRepository, IClientRepository clientRepository, ITeamMemberRepository teamMemberRepository)
     {
         ProjectRepository = projectRepository;
-        ClientRepository=clientRepository;
-        TeamMemberRepository=teamMemberRepository;
+        ClientRepository = clientRepository;
+        TeamMemberRepository = teamMemberRepository;
 
     }
 
@@ -35,11 +35,11 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, Projec
         {
             throw new ConflictException("Name already exists");
         }
-        var client=await ClientRepository.GetByIdAsync(request.ClientId)??
+        var client = await ClientRepository.GetByIdAsync(request.ClientId) ??
             throw new NotFoundException("Client not found");
-        
-        _= await TeamMemberRepository.GetByIdAsync(request.LeadID)??
-            throw new NotFoundException("Lead not found"); 
+
+        _ = await TeamMemberRepository.GetByIdAsync(request.LeadID) ??
+            throw new NotFoundException("Lead not found");
 
         var project = new ProjectModel(Guid.NewGuid(), request.Name,
              request.Description, ProjectStatus.Active,

@@ -5,6 +5,6 @@ namespace TimeSheet.Application.Responses.ClientResponses;
 
 public class ClientsResponse
 {
-    public required List<ClientResponse>Clients{get; set;}
+    public required List<ClientResponse> Clients { get; set; }
 
 }

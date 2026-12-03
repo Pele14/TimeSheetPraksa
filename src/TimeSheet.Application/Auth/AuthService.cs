@@ -15,22 +15,22 @@ public class AuthService : IAuthService
     private readonly IValidator<LoginRequest> LoginValidator;
     private readonly IValidator<ChangePasswordRequest> ChangePasswordValidator;
     private readonly ITeamMemberRepository TeamMemberRepository;
-    public AuthService(ITokenService tokenService, IPasswordHasher passwordHasher, ITeamMemberRepository tm, IValidator<LoginRequest> lv, IValidator<ChangePasswordRequest>cpv)
+    public AuthService(ITokenService tokenService, IPasswordHasher passwordHasher, ITeamMemberRepository tm, IValidator<LoginRequest> lv, IValidator<ChangePasswordRequest> cpv)
     {
         TokenService = tokenService;
         PasswordHasher = passwordHasher;
         TeamMemberRepository = tm;
-        LoginValidator=lv;
-        ChangePasswordValidator=cpv;
+        LoginValidator = lv;
+        ChangePasswordValidator = cpv;
     }
 
 
     public async Task<LoginResponse> LoginAsync(LoginRequest request)
-    {   
+    {
         await LoginValidator.ValidateAndThrowAsync(request);
-        var email=request.Email.Trim().ToLowerInvariant();
+        var email = request.Email.Trim().ToLowerInvariant();
         var entity = await TeamMemberRepository.GetByEmailAsync(email);
-        if (entity is null )
+        if (entity is null)
         {
             throw new UnauthorizedException("Wrong email");
 
@@ -40,17 +40,17 @@ public class AuthService : IAuthService
             throw new UnauthorizedException("Wrong password");
 
         }
-        else if(entity.Status!=MemberStatus.Active)
-             throw new ForbiddenException("Your account is inactive");
-        
+        else if (entity.Status != MemberStatus.Active)
+            throw new ForbiddenException("Your account is inactive");
+
         var token = TokenService.GenerateToken(entity.Id, entity.Role.ToString());
         return new LoginResponse
         {
-            Token=token,
-            Id=entity.Id,
-            Name=entity.Name,
-            Email=entity.Email,
-            Role=entity.Role
+            Token = token,
+            Id = entity.Id,
+            Name = entity.Name,
+            Email = entity.Email,
+            Role = entity.Role
         };
 
     }
@@ -58,9 +58,9 @@ public class AuthService : IAuthService
     public async Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request)
     {
         await ChangePasswordValidator.ValidateAndThrowAsync(request);
-        var member=await TeamMemberRepository.GetByIdAsync(userId)
+        var member = await TeamMemberRepository.GetByIdAsync(userId)
             ?? throw new NotFoundException("TeamMember not found");
-        if(!PasswordHasher.Verify(request.CurrentPassword, member.PasswordHash))
+        if (!PasswordHasher.Verify(request.CurrentPassword, member.PasswordHash))
             throw new BadRequestException("Current password is incorect");
         member.ChangePassword(PasswordHasher.Hash(request.NewPassword));
         await TeamMemberRepository.UpdatePasswordAsync(member.Id, member.PasswordHash);

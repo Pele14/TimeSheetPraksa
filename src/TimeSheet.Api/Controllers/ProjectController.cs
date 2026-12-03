@@ -25,7 +25,7 @@ public class ProjectController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<ProjectResponse>> GetAll([FromQuery]GetProjectsRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<ProjectResponse>> GetAll([FromQuery] GetProjectsRequest request, CancellationToken cancellationToken)
     {
         return Ok(await Mediator.Send(new GetProjectsQuery(request), cancellationToken));
     }
@@ -39,7 +39,7 @@ public class ProjectController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles =Roles.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<ProjectResponse>> Create(CreateProjectRequest request, CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(new CreateProjectCommand(request), cancellationToken);
@@ -47,7 +47,7 @@ public class ProjectController : ControllerBase
 
     }
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles =Roles.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await Mediator.Send(new DeleteProjectCommand(id), cancellationToken);
@@ -56,7 +56,7 @@ public class ProjectController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles =Roles.Admin)]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult> Update(Guid id, UpdateProjectRequest request, CancellationToken cancellationToken)
     {
         await Mediator.Send(new UpdateProjectCommand(id, request), cancellationToken);
