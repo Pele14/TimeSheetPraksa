@@ -18,7 +18,7 @@ public class UpdateTeamMemberValidator : AbstractValidator<UpdateTeamMemberComma
         RuleFor(x => x.Request.Username)
             .NotEmpty().WithMessage("Username is required")
             .Length(3, 50).WithMessage("Username must be between 3 and 50 characters")
-            .Matches(@" ^[a-zA-Z0-9._]+$").WithMessage("Username can only contain letters, digits, '.' and '_'");
+            .Matches(@"^[a-zA-Z0-9._]+$").WithMessage("Username can only contain letters, digits, '.' and '_'");
 
         RuleFor(x => x.Request.Email)
             .NotEmpty().WithMessage("Email is required")
